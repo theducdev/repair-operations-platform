@@ -1,0 +1,190 @@
+#0 Boot from SPI1 (Khởi động từ SPI1)
+Notes (Giải thích):
+Normally the unit boots from SPI0 (Bình thường máy khởi động từ SPI0)
+A memory fault may force the system to boot from the second Flash (Lỗi Memory có thể buộc hệ thống khởi động từ chip Flash thứ hai)
+Suspect: check the DIMM state (Hướng nghi ngờ: kiểm tra tình trạng DIMM)
+#1
+ioget 0x602 reads which BIOS Flash the unit booted from (ioget 0x602 dùng để đọc xem máy đang khởi động từ chip BIOS Flash nào)
+#2
+Notes (Giải thích):
+0x80 means the second chip, 0x00 means the first chip (0x80 là chip thứ hai, 0x00 là chip thứ nhất)
+Booted from BIOS IC no. 1 (Khởi động từ BIOS IC số 1)
+#3 Hardware Error categories (Phân loại Hardware Error)
+1. DIMM Issue [Applies to: all projects (Áp dụng: mọi dự án)]
+2. Replay Timer Timeout [Applies to: NCP3 series (Áp dụng: dòng NCP3)]
+3. Surprise Down Error [Applies to: NCP3 series (Áp dụng: dòng NCP3)]
+4. HW error before reset [Applies to: NCP3 series (Áp dụng: dòng NCP3)]
+5. MCE [Applies to: all projects (Áp dụng: mọi dự án)]
+6. HW error during i210 reset [Applies to: NCP3 series (Áp dụng: dòng NCP3)]
+#4 [Hardware error] How to read the log (Cách đọc log)
+Method 1 (Cách 1):
+1) Run CMD (Chạy lệnh):      lspci –t
+2) Run CMD (Chạy lệnh):     lspci –s 19:00.0         > check Device
+Method 2 (Cách 2):
+#5 ECC Fail handling flow (Quy trình xử lý ECC Fail)
+To adjust the voltage, see the file "rov_set.sh" in the DIAG folder (Để chỉnh điện áp, xem file "rov_set.sh" trong thư mục DIAG)
+Steps (Các bước chỉnh):
+Enter DIAG Mode (Vào DIAG Mode)
+Enter (Nhập) "lnx_cmd i2cset -y 0 0x75 0x4"            -change mux channel
+Enter (Nhập) "lnx_cmd i2cget -y 0 0x20 0x0"             -read rov voltage 【the rov setting suggested by the MAC (giá trị rov do MAC đề xuất)】
+Enter (Nhập) "lnx_cmd i2cset -y 0 0x61 0x21 0x009F w"   -set ROV voltage to 1.04V
+Notes: 0x009F stands for 1.04 V, calculated as follows (Giải thích: 0x009F ứng với 1.04 V, cách tính như sau)
+0x009F from hex to decimal (đổi 0x009F từ hệ 16 sang hệ 10) => F = 15; 15*16^0+9*16^1+0*16^2+0*16^3 = 159
+Put into the formula (Thay vào công thức): 0.25V + (159 - 1) * 0.005V = 0.25V + (158 * 0.005V) = 0.25V + 0.79V = 1.04V.
+Enter (Nhập) "lnx_cmd i2cset -y 0 0x75 0x0"             -close mux channel!
+Enter "lnx_cmd ipmitool sensor" and confirm that HWM_VCORE_IN has changed (Nhập lệnh trên rồi xác nhận giá trị HWM_VCORE_IN đã được chỉnh thành công)
+#6 MAC CNT: 0 fault (Lỗi MAC CNT: 0)
+Check in this order (Thứ tự kiểm tra)
+1. Is any voltage in the power sequence abnormal? (Điện áp trong power sequence có bất thường không?)
+2. The voltage signal goes to the buck regulator, so check the buck components first (Tín hiệu điện áp đi tới bộ ổn áp hạ áp, nên kiểm tra linh kiện hạ áp trước)
+3. EN voltage turns into PG voltage and goes to CPLD1(FPGA) for control, so check the CPLD parts next (Điện áp EN chuyển thành PG rồi tới CPLD1(FPGA) để điều khiển, nên kiểm tra tiếp linh kiện CPLD)
+4. The CPLD passes the signal to the logic IC, which outputs to the CPU Board (CPLD đưa tín hiệu cho logic IC để xuất ra CPU Board)
+5. Init SDK draws a heavy load. After "init SDK fails", read out "all" power rails and measure the PCIe Clock ----> check whether the ROV has dropped; if so it may be an assembly problem (Init SDK kéo tải rất lớn. Sau khi "init SDK fail", đọc "toàn bộ" các nguồn và đo PCIe Clock để xem ROV có bị tụt không; nếu tụt thì có thể do lắp ráp)
+#7 Nighthawk DIAG: mac for unit 1 & unit 0 (mac ứng với unit 1 và unit 0)
+0 is the left mac in the circuit (0 là mac bên trái trên mạch) (U49)
+1 is the right mac in the circuit (1 là mac bên phải trên mạch) (U50)
+#8 What "usertest usertest/BROADSYNC_CHK.ufi stdout 1 1" checks in the Timing test (Nội dung kiểm tra của lệnh này trong bài test Timing)
+Mainly tests BroadSync (Broadcom time synchronization) and checks the FPGA, EEPROM and uC (Microcontroller) so that clock sync works. (Chủ yếu kiểm tra BroadSync, công nghệ đồng bộ thời gian của Broadcom, và trạng thái FPGA, EEPROM, uC để bảo đảm đồng bộ clock hoạt động đúng.)
+The command runs a BroadSync test script (BROADSYNC_CHK.ufi) with the steps below. (Lệnh chạy script kiểm tra BroadSync gồm các bước dưới đây.)
+(1) Set an I2C register. run command : "lnx_cmd i2cset -y 0 0x71 4" writes 4 to register 0x71 over I2C, probably to set a mode of the BroadSync clock device or start a function. (Đặt thanh ghi I2C: ghi 4 vào thanh ghi 0x71 qua I2C, có thể để đặt chế độ cho thiết bị clock BroadSync hoặc bật một chức năng.)
+(2) Read the EEPROM and compare MD5 (Đọc EEPROM và so MD5). run command : "lnx_cmd ./script/bs_tool.py -b 0 -a 0x53 -r test_file"
+Reads test_file from the EEPROM (address 0x53). (Đọc test_file từ EEPROM, địa chỉ 0x53.)
+Compares MD5 to make sure the EEPROM data is complete. (So MD5 để bảo đảm dữ liệu trong EEPROM đầy đủ và đọc đúng.)
+Result: MD5 matches, read succeeded (PASS). (Kết quả: MD5 khớp, đọc thành công.)
+(3) Download and load the BroadSync firmware (Tải và nạp firmware BroadSync). run command : "lnx_cmd ./script/bs_pkg -x test_file BCM88840_1_bs.srec"
+Extracts the firmware from the EEPROM (Trích firmware từ EEPROM) (BCM88840_1_bs.srec).
+It is probably a BroadSync firmware image in srec format. (Có thể là file ảnh firmware BroadSync định dạng srec.)
+The goal is to make sure the firmware loads correctly. (Mục đích là bảo đảm firmware nạp đúng.)
+(4) Lock the FPGA (Khoá FPGA) (Field-Programmable Gate Array). run command : "lnx_cmd ./bin/ntm fpga lock PKT-TOD"
+The FPGA locks the clock sync (FPGA khoá đồng bộ clock) (Packet-TOD).
+Confirms that the FPGA locks the time signal, success (PASS). (Xác nhận FPGA khoá được tín hiệu thời gian, thành công.)
+(5) Stop and load the Microcontroller (uC) firmware (Dừng và nạp firmware cho Microcontroller)
+Stop the uC first (Dừng uC trước)
+Load the BCM88840_1_bs.srec firmware into the microcontroller. (Nạp firmware BCM88840_1_bs.srec vào microcontroller.)
+uC 1 runs, the other uCs (0, 2, 3) are not initialized (uC 1 chạy thành công, các uC khác chưa khởi tạo):
+(6) Verify the BroadSync settings (Kiểm tra cấu hình BroadSync). run command : "bcm_cmd 0 cint cint/bs_check.c". Runs the bs_check.c script to check the BroadSync settings. (Chạy script bs_check.c để kiểm tra cấu hình.)
+(7) Clean up test files (Dọn file thử). run command : "lnx_cmd rm -f test_file *_bs.srec" deletes the files made during the test (xoá các file sinh ra khi thử) (test_file, *_bs.srec).
+#9 What Test CPU performance.py checks (Nội dung kiểm tra của Test CPU performance.py)
+It runs CPU, memory and SSD performance tests (Chạy các bài đo hiệu năng CPU, bộ nhớ, SSD), including (gồm):
+1.CPU performance (Hiệu năng CPU) (sysbench cpu)
+2.Memory read and write performance (Hiệu năng đọc và ghi bộ nhớ) (sysbench memory)
+3.SSD read and write (Đọc và ghi SSD) (fio -rw=read/write)
+4.Network connection (Kết nối mạng) (ping, tftp)
+#10 Comparison of reboot commands (So sánh các lệnh khởi động lại)
+ipmitool raw 0x3c 0x26 0x2 0x0a => restarts both STB PWR and Normal PWR (khởi động lại cả STB PWR và Normal PWR)
+ipmitool power cycle => restarts Normal PWR (khởi động lại Normal PWR)
+#11 Reboot command failure analysis (Phân tích lỗi lệnh khởi động lại)
+【Failure analysis (Phân tích lỗi)】
+Tlv Format found=>EEPROM data loaded (Nạp dữ liệu EEPROM thành công)
+Warning: Tlv Format not found =>EEPROM data not loaded (Chưa nạp được dữ liệu EEPROM)
+ALERT! UUID=0809578c-aaae-4b34-856c-611db03c49ec does not exist.  Dropping to a shell! =>boot failed, entering initramfs, the emergency repair mode (khởi động thất bại, vào initramfs là chế độ sửa khẩn cấp).
+: the system cannot find the root file system. Possible causes (Hệ thống không tìm thấy hệ thống tệp root. Nguyên nhân có thể):
+1.The disk is not mounted correctly (Ổ đĩa chưa được mount đúng)
+2.UUID (disk partition ID) does not exist (UUID, mã nhận dạng phân vùng, không tồn tại)
+3.SATA/RAID disk controller driver is missing (Thiếu driver của bộ điều khiển đĩa SATA/RAID)
+#12 OP2_SIGDET workflow (Quy trình OP2_SIGDET) (SIGDET: Signal Detect, phát hiện tín hiệu)
+1.Read the signal state of the OP2 port through MDIO (Management Data Input/Output) or GPIO. (Đọc trạng thái tín hiệu của cổng OP2 qua MDIO hoặc GPIO.)
+2.Use the value read to decide whether the signal is normal (Dựa vào giá trị đọc được để xét tín hiệu có bình thường không)
+3.Decide whether a "Warm Reset" is needed (Xét xem có cần "Warm Reset" không)
+4.Confirm that SIGDET was set successfully (Xác nhận SIGDET đã được đặt thành công)
+#13
+root@ubuntu:~# ioset 0xe5c 0x87  =>sets an I/O register value (đặt giá trị cho một thanh ghi I/O)
+AMI5C0758504F00 login:                               =>tries to log in to the BMC, device ID AMI5C0758504F00 (thử đăng nhập BMC, mã thiết bị AMI5C0758504F00).
+~ # echo "PASS" > /tmp/BMCbootOK =>creates the file /tmp/BMCbootOK with the content "PASS" (tạo file /tmp/BMCbootOK với nội dung "PASS")
+~ # i2cset -y 2 0x40 0x5c 0xc7 =>uses i2cset to write 0xc7 to the device at address 0x40 on the I²C bus (dùng i2cset ghi 0xc7 vào thiết bị ở địa chỉ 0x40 trên bus I²C).
+#14 The command hdparm -y /dev/sda (Giải thích lệnh hdparm -y /dev/sda)
+The command (Lệnh) hdparm -y /dev/sda:
+-y puts /dev/sda into low-power mode (standby) and stops the disk motor to save power. (-y đưa /dev/sda vào chế độ tiết kiệm điện standby và dừng động cơ ổ đĩa.)
+In standby, any read or write starts the disk again. (Khi đang standby, mọi thao tác đọc ghi đều làm ổ đĩa chạy lại.)
+#15 ./runbcm.sh ufi port_mode=2: what it does (Phân tích các bước thực thi)
+runbcm.sh → start script, initializes the Broadcom chip and related modules (script khởi động, khởi tạo chip Broadcom và các module liên quan).
+port_mode=2 → sets the port mode, which affects how the network connects (đặt chế độ cổng, ảnh hưởng cách kết nối mạng)
+Main initialization steps (Các bước khởi tạo chính)
+1️⃣ Load kernel modules (Nạp kernel module)
+2️⃣ Hardware detection and setup (Phát hiện và cấu hình phần cứng)  =>Goal: make sure device clock sync works (Mục đích: bảo đảm đồng bộ clock hoạt động đúng).
+The timing card is present, use external TSPLL =>timing card found, uses the external TSPLL (clock sync PLL, Phase Locked Loop) (phát hiện timing card, dùng TSPLL ngoài)
+DPLL Model is ZL30795 =>DPLL (digital phase-locked loop) model (Mã DPLL): ZL30795
+Loads the config file q2a_dpllcfg.mfg and finishes DPLL initialization (Nạp file cấu hình q2a_dpllcfg.mfg, hoàn tất khởi tạo DPLL)
+3️⃣ SPI and I²C interface initialization (Khởi tạo giao tiếp SPI, I²C)
+‧Initializes the CP2130 SPI driver, used for SPI communication (Khởi tạo driver CP2130 SPI, phụ trách giao tiếp SPI)
+‧Initializes the I²C interface; EEPROM, DPLL and power management IC may be controlled over I²C (Khởi tạo giao tiếp I²C; EEPROM, DPLL, IC quản lý nguồn có thể được điều khiển qua I²C)
+4️⃣ EEPROM setup (Cấu hình EEPROM)
+5️⃣ MAC and VLAN initialization (Khởi tạo MAC và VLAN)
+6️⃣ Broadcom SDK initialization (Khởi tạo Broadcom SDK)
+7️⃣ Set the hardware Port mode (Đặt chế độ Port phần cứng)
+8️⃣ LED and fan control (Điều khiển LED, quạt)
+Loads the LED controller firmware (Nạp firmware bộ điều khiển LED)
+Makes sure the LED state is correct (Bảo đảm LED hiển thị đúng trạng thái)
+Initializes the fan (Fan) settings (Khởi tạo cấu hình quạt)
+#16 "./runbcm.sh ufi": run sequence (Phân tích trình tự thực thi)
+1.Program start and board identification (Khởi động chương trình và nhận dạng bo mạch):
+2.Config file preparation (Chuẩn bị file cấu hình):
+3.Board and device initialization (Khởi tạo bo mạch và thiết bị):
+4.Broadcom SDK initialization (Khởi tạo Broadcom SDK):
+5.DIAG program initialization (Khởi tạo chương trình DIAG)
+#17 The bf_rov_set command (Phân tích lệnh bf_rov_set)
+bf (Barefoot models) (các máy Barefoot)
+Purpose of bf_rov_set: set the supply voltage (VDD) of the Barefoot chip MAC to a given value (Mục đích của bf_rov_set: đặt điện áp nguồn VDD phía MAC của chip Barefoot về giá trị chỉ định)
+Command (Lệnh): root@localhost:~/diag/bf# . /root/bf_rov_set
+✪Read the MAC control information (Đọc thông tin điều khiển MAC)
+. Reads bit[2:0] of CPLD register address 0x42 → value 3 (Đọc bit[2:0] của thanh ghi CPLD địa chỉ 0x42 → giá trị 3)
+. This may be the current MAC index, power path or MUX control channel setting (Có thể là MAC index, đường nguồn hoặc kênh điều khiển MUX hiện tại)
+✪Switch the MUX to the target path and locate the ROV controller (Chuyển MUX sang đường đích và xác định bộ điều khiển ROV)
+. Controls the I2C multiplexer (MUX), set to channel 0x80, target device address 0x22 (Điều khiển bộ ghép kênh I2C, đặt kênh 0x80, địa chỉ thiết bị đích 0x22)
+. Meaning: ready to set the voltage regulator (ROV) over this I2C path (Nghĩa là: chuẩn bị đặt bộ ổn áp ROV qua đường I2C này)
+✪Read and set the ROV value (Đọc và đặt giá trị ROV)
+. The first ROV value read is 0x26, roughly 0.87V (Giá trị ROV đọc ban đầu là 0x26, ước ứng với 0.87V)
+. Writes 0x26 as the new voltage setting → 0.87V (Ghi 0x26 làm mức điện áp mới → ứng với 0.87V)
+. This raises MAC VDD by 1 step so the voltage is stable or meets the test conditions (Tăng nhẹ MAC VDD thêm 1 nấc để điện áp ổn định hoặc đạt điều kiện test)
+#18 The Line Speed command (Phân tích lệnh Line Speed)
+===========Analysis (Phân tích)=============
+Parameter (Tham số)        Meaning (Ý nghĩa)
+0-29        tests (kiểm tra) Port0 ~ Port29
+0x55        packet (gói tin) pattern
+284          packet length (độ dài gói) 284 bytes
+720          each port sends 720 packets (mỗi port gửi 720 gói)
+60            test time is 60 seconds (thời gian test 60 giây)
+1               verbose mode on, shows details (bật chế độ verbose, hiện chi tiết)
+▶ Summary of a normal test (Tóm tắt quy trình test bình thường)
+1)VLAN 1 removal check; "VLAN1 not found" is a normal message (Kiểm tra gỡ VLAN 1; báo không tìm thấy VLAN1 là bình thường)
+2)All ports (0~29) are Link UP (Mọi port đều Link UP)
+3)Port counters cleared (Xoá port counter thành công)
+4)While sending, every port shows a TX packet message, 720 packets sent (Giai đoạn gửi gói, mỗi port hiện thông báo TX packet, gửi tổng 720 gói)
+5)MAC learning is turned off for a while and back on (Tạm tắt rồi bật lại MAC learning)
+6)On every port the measured speed and the TX/RX packets match, close to the rated speed (100G or 400G) (Mọi port có tốc độ đo được và số gói TX/RX khớp nhau, gần tốc độ định mức 100G hoặc 400G)
+Final result (Kết quả cuối): linespeed - PASS
+👉 The network modules, interface settings, packet transfer and Loopback Stub all work (Module mạng, cấu hình giao diện, truyền gói tin và Loopback Stub đều hoạt động bình thường)
+#19 [Hardware error] analysis (Phân tích)
+#20 Hardware Error handling manual from R&D (Sổ tay xử lý Hardware Error do R&D cung cấp)
+google link (liên kết):
+#21
+#22 NTM FPGA version compatibility (Tính tương thích phiên bản NTM FPGA)
+#23 How to print (Cách in ra) "phy dsc state eth40"&"phy dsc state eth32"
+#24 Model: NCF test log information: what do unit:0 and unit:1 mean? (unit:0 và unit:1 nghĩa là gì?)
+#25 CMD for analyzing TD3-X5 (Lệnh dùng để phân tích TD3-X5)
+[Check PWR GOOD (Kiểm tra PWR GOOD)]
+Normally (Bình thường)
+0x90 should read 0x1F (0x90 phải đọc được 0x1F)
+0x92 should read 0x3F (0x92 phải đọc được 0x3F)
+[Unlock the BMC (Mở khoá BMC)]
+[Switch to the BMC (Chuyển sang BMC)]
+[BMC login (Đăng nhập BMC)]
+[Read PWR IC information (Đọc thông tin PWR IC)]
+[Switch back to the CPU (Chuyển về CPU)]
+#26 DIMM fault - MEM86 test SOP (Lỗi DIMM - SOP kiểm tra MEM86)
+MEM86 test SOP (SOP kiểm tra MEM86)
+#27
+#28 OOB Board to BMC Board wiring diagram (Sơ đồ nối dây OOB Board và BMC Board)
+#29 Mac count detection fault (Lỗi phát hiện số lượng Mac)
+1. Symptom (Hiện tượng)
+During the test the TD3-X5 Switch reports a wrong MAC count (the system cannot identify or detect the MAC). (Trong khi test, TD3-X5 Switch báo sai số lượng MAC, hệ thống không nhận dạng hoặc không phát hiện được MAC.)
+2. Issue Isolation (Khoanh vùng bằng kiểm tra chéo)
+In a Cross/Swap Test, the MAC module of the failing unit was moved to a Known-Good Unit. The defect moved with the MAC part (Issue follows component), so the problem lies in the power supply and response of that MAC block. (Khi đổi chéo linh kiện, chuyển module MAC của máy lỗi sang máy tốt thì lỗi đi theo linh kiện MAC, xác định vấn đề nằm ở nguồn cấp và đáp ứng của khối MAC đó.)
+3. Root Cause Analysis - RCA (Phân tích nguyên nhân gốc)
+R&D concluded that during the test the ROV voltage was changed in one large step (Large Step Voltage Adjustment), causing Over-shift / Overshoot. The surge current triggered OCP, the system cut the MAC power, and MAC detection failed. (R&D kết luận: khi test, điện áp ROV bị chỉnh một bước quá lớn, gây vọt áp. Dòng tức thời quá lớn kích hoạt bảo vệ quá dòng OCP, hệ thống ngắt nguồn MAC nên không phát hiện được MAC.)
+4. Countermeasures (Biện pháp cải thiện)
+Firmware (CPLD): change the CPLD power control logic to Step-by-step Voltage Scaling, so the voltage curve is smooth and a single large jump does not cause Over-shift. (Firmware CPLD: sửa logic điều khiển nguồn thành chỉnh áp từng bước, làm mượt đường điện áp, tránh nhảy áp một lần quá lớn gây Over-shift.)
+Diagnostic software (DIAG): optimize the Power settings and control timing in DIAG to reduce the power surge during voltage scaling and avoid a false OCP trigger. (Phần mềm chẩn đoán DIAG: tối ưu cấu hình Power và trình tự điều khiển, giảm xung nguồn khi chỉnh áp, tránh kích hoạt nhầm OCP.)
+Terms (Giải thích thuật ngữ)
+. OCP (Over-Current Protection): hardware protection in the power module (PMIC / VRM). When the load current or Inrush Current exceeds the safe threshold, the output is cut at once so the chip or board does not burn. Here OCP cut the MAC power, so the system could not detect it. (Bảo vệ quá dòng: cơ chế phần cứng của module nguồn. Khi dòng tải hoặc dòng khởi động vượt ngưỡng an toàn, nguồn ra bị ngắt ngay để tránh cháy chip hoặc bo mạch. Trong ca này OCP làm mất nguồn MAC nên hệ thống không phát hiện được.)
+. ROV (Rail Output Voltage / Dynamic Voltage Margin): in a Switch chip or test system, adjusting the voltage of the chip Power Rail or sampling it at power on and off; also called Margining. (Điện áp đầu ra của đường nguồn: trong chip Switch hoặc hệ thống test, là việc chỉnh điện áp đường nguồn cấp cho chip hoặc đo điện áp khi bật, tắt máy.)

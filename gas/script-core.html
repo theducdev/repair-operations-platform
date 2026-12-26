@@ -1,0 +1,191 @@
+<script>
+    var globalMenuData = []; 
+    var isUserSuperuser = false;
+    var colMap = { oem: 0, projKey: 1, projList: 2, build: 3, failStation: 4, testFailCode: 5, resp: 6, status: 7, operKey: 8, operList: 9, category: 10, locKey: 11, locList: 12 }; 
+    var rowsPerPage = 15; 
+    
+
+    var lastPageBeforeEdit = 'page-pending'; 
+    var isUserEditor = false;
+    var currentAuthEmail = "";
+    var currentAuthPin = "";
+    function applyUserRole(roleInfo) {
+      isUserEditor = roleInfo.isEditor;
+      isUserSuperuser = !!roleInfo.isSuperuser;
+      applyExtraRoleUI(roleInfo);
+      var uiText = roleInfo.email ? ("👤 " + roleInfo.email + " [" + roleInfo.roleName + "]") : ("👤 [" + roleInfo.roleName + "]");
+      var btnHtml = ' <button class="login-trigger-btn" onclick="openLoginModal()" style="margin-left: 10px; padding: 4px 10px; background: #ff9800; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px;">🔑 Sign In / Switch</button>';
+      document.getElementById('userInfoDisplay').innerHTML = uiText + btnHtml;
+      
+        if (isUserEditor) {
+        document.getElementById('nav-main').style.display = 'inline-block';
+      } else {
+        document.getElementById('nav-main').style.display = 'none';
+        var activePage = document.querySelector('.page.active');
+        if (activePage && (activePage.id === 'page-main' || activePage.id === 'page-edit')) {
+          switchPage('page-dashboard', document.getElementById('nav-dashboard'));
+        }
+      }
+    }
+
+    function openLoginModal() {
+      document.getElementById('loginModal').style.display = 'flex';
+      document.getElementById('loginMsg').innerText = '';
+      if (currentAuthEmail) { document.getElementById('loginEmail').value = currentAuthEmail; } 
+      else { document.getElementById('loginEmail').value = ''; }
+      document.getElementById('loginPin').value = '';
+    }
+
+    function closeLoginModal() { document.getElementById('loginModal').style.display = 'none'; }
+
+    function executeLogin() {
+      var email = document.getElementById('loginEmail').value.trim();
+      var pin = document.getElementById('loginPin').value.trim();
+      if (!email) {
+        document.getElementById('loginMsg').style.color = "red";
+        document.getElementById('loginMsg').innerText = "Please enter your email. (Vui lòng nhập email.)";
+        return;
+      }
+      document.getElementById('loginMsg').style.color = "#0d6efd";
+      document.getElementById('loginMsg').innerText = "Verifying... (Đang xác thực...)";
+      google.script.run.withSuccessHandler(function(roleInfo) {
+        if (roleInfo.isEditor) {
+          document.getElementById('loginMsg').style.color = "#198754";
+          document.getElementById('loginMsg').innerText = "Signed in. (Đăng nhập thành công.)";
+          currentAuthEmail = email;
+          currentAuthPin = pin;
+          setTimeout(function() { closeLoginModal(); applyUserRole(roleInfo); }, 1000);
+        } else {
+          document.getElementById('loginMsg').style.color = "red";
+          document.getElementById('loginMsg').innerText = "Sign-in failed. Check the email or passcode. (Đăng nhập thất bại. Kiểm tra lại email hoặc mật khẩu.)";
+        }
+      }).withFailureHandler(function(err) {
+        document.getElementById('loginMsg').style.color = "red";
+        document.getElementById('loginMsg').innerText = "Server error (Lỗi máy chủ): " + err.message;
+      }).getUserRole(email, pin);
+    }
+
+    function fillSelect(id, arr) { var el = document.getElementById(id); if (!el) return; el.innerHTML = '<option value="">-- Select --</option>';
+      arr.forEach(v => { var o = document.createElement('option'); o.value = o.text = v; el.appendChild(o); });
+    }
+    function fillDatalist(id, arr) { var el = document.getElementById(id); if (!el) return; el.innerHTML = '';
+      arr.forEach(v => { var o = document.createElement('option'); o.value = v; el.appendChild(o); });
+    }
+    function getUniqueValues(colIdx) { var res = [];
+      for (var i = 1; i < globalMenuData.length; i++) { var v = globalMenuData[i][colIdx];
+      if (v && res.indexOf(v) === -1) res.push(v); } return res;
+    }
+
+    function switchPage(pageId, btnEl) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.querySelectorAll('.nav-bar button').forEach(b => b.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active'); if(btnEl) btnEl.classList.add('active');
+    }
+
+    function parseSafeDateString(dateStr) { if (!dateStr) return '';
+      var cleanStr = String(dateStr).split(' ')[0].replace(/\//g, '-'); var parts = cleanStr.split('-');
+      if (parts.length === 3) { return parts[0] + '-' + parts[1].padStart(2, '0') + '-' + parts[2].padStart(2, '0'); } return cleanStr;
+    }
+
+    
+
+    function $id(id) { return document.getElementById(id); }
+    function escHtml(s) { return String(s == null ? "" : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function padNum(n, len) { var s = String(n); while (s.length < len) s = "0" + s; return s; }
+    function htmlToText(h) { var d = document.createElement('div'); d.innerHTML = h || ""; return (d.textContent || "").trim(); }
+    function normKeyFront(s) { return String(s || "").toLowerCase().replace(/\s+/g, " ").trim(); }
+    function extractTestCodesFront(text) {
+      var m = String(text || "").toUpperCase().match(/[NPRCUDBF]\d{2}-\d{4}/g) || [], out = [];
+      m.forEach(function(c) { if (out.indexOf(c) === -1) out.push(c); });
+      return out;
+    }
+     
+    function bracketHtml(text) {
+      var items = String(text || '').split('\n').map(function(c) { return c.trim(); }).filter(function(c) { return c !== ''; });
+      if (items.length === 0) return '';
+      return '<div class="bkt-list">' + items.map(function(c) { return '[' + escHtml(c) + ']'; }).join('<wbr>') + '</div>';
+    }
+    function extractCodesFront(text) {
+      var m = String(text || "").toUpperCase().match(/[NPRCUDBF]\d{2}-\d{4}|EC\d{3,}/g) || [], out = [];
+      m.forEach(function(c) { if (out.indexOf(c) === -1) out.push(c); });
+      return out;
+    }
+
+    
+
+    function applyExtraRoleUI(roleInfo) {
+      var su = !!roleInfo.isSuperuser, ed = !!roleInfo.isEditor;
+      var navMgr = $id('nav-errormgr'); if (navMgr) navMgr.style.display = su ? 'inline-block' : 'none';
+      var navNtf = $id('nav-notify'); if (navNtf) navNtf.style.display = su ? 'inline-block' : 'none';
+      var wrap = $id('guideImportWrap'); if (wrap) wrap.style.display = ed ? 'block' : 'none';
+      if (!ed) { var panel = $id('guideFormPanel'); if (panel) panel.style.display = 'none'; }
+      ['nav-rma', 'nav-mrpending', 'nav-mrsearch'].forEach(function(id) { $id(id).style.display = ed ? 'inline-block' : 'none'; });
+      if (!ed) { $id('nav-edit-rma').style.display = 'none'; var rp = document.querySelector('.page.active'); if (rp && ['page-rma', 'page-mrpending', 'page-mrsearch', 'page-edit-rma'].indexOf(rp.id) !== -1) switchPage('page-dashboard', $id('nav-dashboard')); }
+      if (!su) { var ap = document.querySelector('.page.active'); if (ap && (ap.id === 'page-errormgr' || ap.id === 'page-notify')) switchPage('page-dashboard', $id('nav-dashboard')); }
+    }
+</script>
+  
+<script>
+    var rawErrorData = { defect: [], test: [] }; 
+    var errorDataLoaded = false;      
+    
+
+    function loadErrorData(callback, force) {
+      if (errorDataLoaded && !force) { if (callback) callback(); return; }
+      google.script.run.withSuccessHandler(function(data) {
+        rawErrorData = data || { defect: [], test: [] };
+        rawErrorData.defect = rawErrorData.defect || [];
+        rawErrorData.test = rawErrorData.test || [];
+        errorDataLoaded = true;
+        applyErrorCodeDatalists();
+        if (callback) callback();
+      }).withFailureHandler(function(err) {
+        console.log("Error loading Error Codes: " + (err && err.message));
+        if (callback) callback();
+      }).getErrorCodes();
+    }
+
+     
+    function applyErrorCodeDatalists() {
+      var testLabels = rawErrorData.test.map(function(r) { return r[7]; }).sort();
+      ['dl_tfc', 'dl_tfc_rma', 'dl_tfc_edit'].forEach(function(id) { fillDatalist(id, testLabels); });
+      var defLabels = rawErrorData.defect.map(function(r) { return r[4]; });
+      ['dl_dfc', 'dl_dfc_rma', 'dl_dfc_edit'].forEach(function(id) { fillDatalist(id, defLabels); });
+    }
+
+    
+
+    var CODE_KIND_INFO = {
+      test:   { name: 'Test Failure Code', col: 7, rows: function() { return rawErrorData.test; } },
+      defect: { name: 'Defect code',       col: 4, rows: function() { return rawErrorData.defect; } }
+    };
+
+    function getCodeLabels(kind) {
+      var info = CODE_KIND_INFO[kind];
+      return info.rows().map(function(r) { return String(r[info.col] || '').trim(); }).filter(function(s) { return s !== ''; });
+    }
+
+     
+    function checkCodeValue(kind, value) {
+      var v = String(value || '').trim();
+      if (v === '') return '';
+      var name = CODE_KIND_INFO[kind].name;
+      if (!errorDataLoaded) return '⚠️ ' + name + ': the list is still loading. Wait a few seconds and try again, or reload the page. (Danh sách chưa tải xong. Chờ vài giây rồi thử lại, hoặc tải lại trang.)';
+      var labels = getCodeLabels(kind);
+      if (labels.length === 0) return '⚠️ The error code list is empty (Danh mục mã lỗi đang trống): ' + name + '.\nAsk a Superuser to add codes in Error Code Maintenance. (Nhờ Superuser tạo mã ở trang Quản lý mã lỗi.)';
+      if (labels.indexOf(v) === -1) return '⚠️ ' + name + ': choose from the list only. (Chỉ được chọn từ danh sách, không tự nhập.)\n\nNot in the list, field cleared (Không có trong danh sách, ô đã được xoá): [' + v + ']';
+      return '';
+    }
+
+     
+    function enforceCodeField(inputId, kind) {
+      var el = $id(inputId);
+      if (!el) return true;
+      var msg = checkCodeValue(kind, el.value);
+      if (msg === '') return true;
+      alert(msg);
+      el.value = '';
+      refreshAllGuideHints();                                   
+      setTimeout(function() { el.focus(); }, 0);
+      return false;
+    }
+</script>

@@ -1,0 +1,101 @@
+EC001|PCB bị tách lớp
+EC002|Mối hàn nguội
+EC003|Pad hàn bị hư
+EC004|Linh kiện hỏng|Không hư bề ngoài nhưng chức năng không đạt.
+EC005|Bề mặt bị lõm
+EC006|Thừa chất trợ hàn
+EC007|Thừa thiếc hàn
+EC008|Dị vật
+EC009|Mối hàn bị nứt
+EC010|Thiếu thiếc hàn
+EC011|Pad hàn quá ngắn
+EC012|Không phát hiện vấn đề
+EC013|Hở mạch
+EC014|Cạnh PCB bị hư
+EC015|PCB bị cong vênh, biến dạng
+EC016|Cắt pin không đạt
+EC017|Khe hở pin
+EC018|Xước lớp sơn
+EC019|Trầy xước
+EC020|Bi thiếc
+EC021|Cầu thiếc
+EC022|Thiếc không thấm ướt
+EC023|Thiếc bắn, xỉ thiếc
+EC024|Bẩn
+EC025|Chân linh kiện không phẳng
+EC026|Thừa linh kiện
+EC027|Linh kiện bị lật ngược mặt
+EC028|Bi thiếc dạng gối (Head-in-Pillow)
+EC029|Tràn thiếc
+EC030|In lụa không đạt
+EC031|Linh kiện bị lệch vị trí
+EC032|Sai linh kiện
+EC033|Linh kiện dựng nghiêng cạnh
+EC034|Thiếu linh kiện, rơi linh kiện
+EC035|Linh kiện bị hư|Có hư hại bề ngoài
+EC036|Chân linh kiện bị vênh
+EC037|Linh kiện ngược chiều
+EC038|Linh kiện dựng bia mộ (Tombstone)
+EC039|Linh kiện bị nổi cao, nghiêng
+EC040|Dán tem sai vị trí
+EC041|Tem bị bong
+EC042|Tem không đạt
+EC043|Thiếu tem
+EC044|Sai dây jumper
+EC045|Thiếu keo
+EC046|Lỗ lắp đặt bị lệch
+EC047|Ren lỗ vít bị tuôn
+EC048|Lỗ vít bị lệch
+EC049|Thiếu lỗ vít
+EC050|Vít bị hư
+EC051|Ống dẫn sáng bị lệch
+EC052|SFP Cage bị bẩn
+EC053|Nạp chương trình không đạt
+EC054|Linh kiện bị chập
+EC055|Bọt khí trong BGA
+EC056|Phiến kết nối VHDM bị nghiêng
+EC057|VHDM bị hư
+EC058|Đầu cực VHDM không đạt
+EC059|SFP Cage bị hư
+EC060|Tấm cách điện không đạt
+EC061|Đường mạch PCB bị hư
+EC062|Dây cáp không đạt
+EC063|Đi dây sai đường
+EC064|Khe hở lắp ráp
+EC065|Vấn đề thiết kế
+EC066|Pin bị cong
+EC067|Khung máy bị nghiêng
+EC068|Khung máy thiếu gioăng đệm
+EC069|Khung máy thiếu vít
+EC070|Khung máy thiếu trụ đỡ
+EC071|Khung máy thiếu ren
+EC072|Khung máy bị xước
+EC073|Linh kiện PTH chưa cắm đúng vị trí
+EC074|Lỏng
+EC075|Phần chương trình bị trống
+EC076|Cài lại Diag
+EC077|Lớp phủ chống hàn bị hư
+EC078|Nhạy nhiệt độ
+EC079|Phán định sai
+EC080|Nhập sai thông tin
+EC081|Sai lỗ vít
+EC082|Hư do EOS
+EC083|Sai dữ liệu
+EC084|Khác
+EC085|Tiếp xúc kém|Lỗi lắp ráp, lắp lại thì hết lỗi
+EC086|Khung máy thiếu đinh tán
+EC087|Nhiễm bẩn
+EC088|Khung máy sai màu
+EC089|Khung máy sai vật liệu
+EC090|Khung Positron không đạt
+EC091|Vấn đề phần mềm|Ví dụ: lỗi chương trình test, sai phiên bản phần mềm
+EC092|Lắp ráp sai vị trí
+EC093|Đường mạch trên bo bị hở
+EC094|Đường mạch trên bo bị chập
+EC095|Linh kiện bị cháy|Gồm cả cháy bo
+EC096|Lỗi thiết bị test, đồ gá
+EC097|Linh kiện mua ngoài không đạt|Ví dụ: SSD
+EC098|Chưa gỡ màng bảo vệ
+EC099|Bo mạch bị lồi|Lỗi khi tách bo
+EC100|Linh kiện bị oxy hoá
+EC101|Bo mạch bị oxy hoá

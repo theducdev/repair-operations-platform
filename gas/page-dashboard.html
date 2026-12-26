@@ -1,0 +1,220 @@
+  <div id="page-dashboard" class="page active">
+    <div class="container dash-full">
+      <div class="dash-bar">
+        <span class="dash-title">📊 Dashboard</span>
+        <div class="dash-tabs" id="dashTabs"></div>
+        <div class="dash-tools">
+          <b>Warning Lines:</b>
+          <input type="number" id="dash_w1" min="0"> <input type="number" id="dash_w2" min="0"> <input type="number" id="dash_w3" min="0">
+          <button type="button" class="btn-mini" onclick="applyWipWarnLines()">Apply</button>
+          <button type="button" class="btn-mini gray" onclick="resetWipWarnLines()">Reset</button>
+          <button type="button" class="btn-mini gray" onclick="loadDashboardCharts()">🔄 Refresh</button>
+        </div>
+      </div>
+      <div id="dashLoadingMsg" style="text-align:center; color:blue; font-weight:bold; margin: 20px 0;">Building charts from Repair Data... (Đang dựng biểu đồ từ dữ liệu sửa chữa...)</div>
+      <div id="dashChartContainer" class="wip-grid4"></div>
+      <div class="dash-foot">Last two months up to today. Left: open WIP (bars = on going / pending / verifying, dashed = warning lines). Right: repairs finished per day. Today is live from Repair Data, past days come from the 01:00 snapshot, the outlined bar is today. (Hai tháng gần nhất. Trái: WIP chưa xong, nét đứt là ngưỡng cảnh báo. Phải: số sửa xong mỗi ngày. Hôm nay tính trực tiếp, các ngày trước lấy từ bản chụp lúc 01:00, cột viền đậm là hôm nay.)</div>
+    </div>
+  </div>
+
+<script>
+    
+
+    var WIP_COLORS = { on: '#bcd6f2', pe: '#f3c9c9', ve: '#cfe8c3' };
+    var WIP_TXT = { on: '#2f5f93', pe: '#a23b3b', ve: '#3b7a2a' };
+    var WIP_LINE_COLORS = ['#2e7d32', '#ef6c00', '#c62828'];
+    var OUT_COLOR = '#1a73e8';
+    var wipDash = null, dashFactory = '', dashResizeTimer = null;
+
+    function niceMax(v) {
+      if (!(v > 5)) return 5;
+      var p = Math.pow(10, Math.floor(Math.log(v) / Math.LN10)), f = v / p;
+      return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+    }
+    function svgNum(n) { return Math.round(n * 10) / 10; }
+
+     
+    function buildDashSvg(kind, days, s, lines, todayIdx, W, H, unit) {
+      var ml = 46, mr = 16, mt = 34, mb = 50, pw = Math.max(60, W - ml - mr), ph = Math.max(50, H - mt - mb), n = days.length, slot = pw / n, bw = Math.max(2, slot * 0.72), i, k;
+      var vals = [], maxV = 0, hasData = false;
+      for (i = 0; i < n; i++) {
+        var v = (kind === 'wip') ? (s.on[i] === null ? 0 : s.on[i] + s.pe[i] + s.ve[i]) : (s.out[i] || 0);
+        vals.push(v); maxV = Math.max(maxV, v); if (kind === 'wip' ? s.on[i] !== null : !!s.out[i]) hasData = true;
+      }
+      var lmax = niceMax((kind === 'wip' ? Math.max.apply(null, [maxV].concat(lines)) * 1.1 : maxV * 1.25));
+      var yOf = function(v) { return mt + ph - v / lmax * ph; }, cx = function(j) { return ml + j * slot + slot / 2; };
+      var o = [];
+      o.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" style="display:block;font-family:Segoe UI,Arial,Microsoft JhengHei,sans-serif;">');
+      
+      var lx = ml, ly = 16;
+      if (kind === 'wip') {
+        [['on going', WIP_COLORS.on], ['pending', WIP_COLORS.pe], ['verifying', WIP_COLORS.ve]].forEach(function(it) {
+          o.push('<rect x="' + lx + '" y="' + (ly - 9) + '" width="12" height="11" fill="' + it[1] + '"/><text x="' + (lx + 16) + '" y="' + ly + '" font-size="12" fill="#444">' + it[0] + '</text>'); lx += 82;
+        });
+        lines.forEach(function(lv, j) {
+          o.push('<line x1="' + lx + '" y1="' + (ly - 4) + '" x2="' + (lx + 18) + '" y2="' + (ly - 4) + '" stroke="' + WIP_LINE_COLORS[j % 3] + '" stroke-width="2" stroke-dasharray="5 3"/><text x="' + (lx + 22) + '" y="' + ly + '" font-size="12" fill="#444">' + lv + '</text>'); lx += 52;
+        });
+      } else {
+        o.push('<line x1="' + lx + '" y1="' + (ly - 4) + '" x2="' + (lx + 22) + '" y2="' + (ly - 4) + '" stroke="' + OUT_COLOR + '" stroke-width="2.4"/><circle cx="' + (lx + 11) + '" cy="' + (ly - 4) + '" r="3.2" fill="' + OUT_COLOR + '"/><text x="' + (lx + 28) + '" y="' + ly + '" font-size="12" fill="#444">Finished per day</text>');
+      }
+      o.push('<text x="' + (W - mr) + '" y="' + ly + '" text-anchor="end" font-size="12" fill="#888">Unit: ' + unit + '</text>');
+      
+      for (k = 0; k <= 5; k++) {
+        var tv = lmax * k / 5, ty = yOf(tv);
+        o.push('<line x1="' + ml + '" y1="' + svgNum(ty) + '" x2="' + (W - mr) + '" y2="' + svgNum(ty) + '" stroke="' + (k === 0 ? '#9aa5ad' : '#e6e9ec') + '"/>');
+        o.push('<text x="' + (ml - 6) + '" y="' + svgNum(ty + 4) + '" text-anchor="end" font-size="11" fill="#666">' + svgNum(tv) + '</text>');
+      }
+      if (!hasData) o.push('<text x="' + (ml + pw / 2) + '" y="' + (mt + ph / 2) + '" text-anchor="middle" font-size="14" fill="#999">No data</text>');
+      var segFont = bw >= 9 ? 10 : 8.5;
+      if (kind === 'wip') {
+        for (i = 0; i < n; i++) {
+          if (s.on[i] === null) continue;
+          var base = 0, x = cx(i) - bw / 2, total = vals[i];
+          [['on', s.on[i]], ['pe', s.pe[i]], ['ve', s.ve[i]]].forEach(function(p) {
+            if (!p[1]) return;
+            var y1 = yOf(base + p[1]), h = yOf(base) - y1;
+            o.push('<rect x="' + svgNum(x) + '" y="' + svgNum(y1) + '" width="' + svgNum(bw) + '" height="' + svgNum(h) + '" fill="' + WIP_COLORS[p[0]] + '"/>');
+            if (h >= segFont + 2 && bw >= 6) o.push('<text x="' + svgNum(cx(i)) + '" y="' + svgNum(y1 + h / 2 + segFont * 0.35) + '" text-anchor="middle" font-size="' + segFont + '" font-weight="bold" fill="' + WIP_TXT[p[0]] + '">' + p[1] + '</text>');
+            base += p[1];
+          });
+          if (total > 0 && slot >= 17) o.push('<text x="' + svgNum(cx(i)) + '" y="' + svgNum(yOf(total) - 3) + '" text-anchor="middle" font-size="10" font-weight="bold" fill="#37474f">' + total + '</text>');
+          if (i === todayIdx && total > 0) o.push('<rect x="' + svgNum(x) + '" y="' + svgNum(yOf(total)) + '" width="' + svgNum(bw) + '" height="' + svgNum(yOf(0) - yOf(total)) + '" fill="none" stroke="#0d2a4a" stroke-width="1.5"/>');
+        }
+        lines.forEach(function(lv, j) {
+          var y = svgNum(yOf(lv)), c = WIP_LINE_COLORS[j % 3];
+          o.push('<line x1="' + ml + '" y1="' + y + '" x2="' + (W - mr) + '" y2="' + y + '" stroke="' + c + '" stroke-width="1.8" stroke-dasharray="7 4"/><text x="' + (ml + 4) + '" y="' + (y - 4) + '" font-size="11" font-weight="bold" fill="' + c + '">' + lv + '</text>');
+        });
+      } else {
+        var pts = [];
+        for (i = 0; i < n; i++) pts.push(svgNum(cx(i)) + ',' + svgNum(yOf(vals[i])));
+        o.push('<polygon points="' + svgNum(cx(0)) + ',' + svgNum(yOf(0)) + ' ' + pts.join(' ') + ' ' + svgNum(cx(n - 1)) + ',' + svgNum(yOf(0)) + '" fill="rgba(26,115,232,0.10)"/>');
+        o.push('<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + OUT_COLOR + '" stroke-width="2.4" stroke-linejoin="round"/>');
+        for (i = 0; i < n; i++) {
+          var oy = yOf(vals[i]), isT = (i === todayIdx);
+          o.push('<circle cx="' + svgNum(cx(i)) + '" cy="' + svgNum(oy) + '" r="' + (isT ? 4.5 : (vals[i] ? 3.2 : 2)) + '" fill="' + (isT ? '#0d2a4a' : OUT_COLOR) + '"/>');
+          if (vals[i]) o.push('<text x="' + svgNum(cx(i)) + '" y="' + svgNum(oy - 7) + '" text-anchor="middle" font-size="10.5" font-weight="bold" fill="' + OUT_COLOR + '">' + vals[i] + '</text>');
+        }
+      }
+      
+      var rot = slot < 30, step = rot ? Math.max(1, Math.ceil(12 / slot)) : 1;
+      for (i = 0; i < n; i++) {
+        var isToday = (i === todayIdx), xx = svgNum(cx(i));
+        if ((n - 1 - i) % step === 0) {
+          var lab = days[i].substr(5);
+          if (rot) o.push('<text transform="translate(' + xx + ',' + (mt + ph + 12) + ') rotate(-60)" text-anchor="end" font-size="10.5" fill="' + (isToday ? '#0d2a4a' : '#666') + '"' + (isToday ? ' font-weight="bold"' : '') + '>' + lab + '</text>');
+          else o.push('<text x="' + xx + '" y="' + (mt + ph + 18) + '" text-anchor="middle" font-size="11" fill="' + (isToday ? '#0d2a4a' : '#666') + '"' + (isToday ? ' font-weight="bold"' : '') + '>' + lab + '</text>');
+        }
+        var tip = days[i] + (isToday ? ' (today, live)' : '') + '\n' + (s.on[i] === null ? 'Open: no record' : 'on going ' + s.on[i] + ' | pending ' + s.pe[i] + ' | verifying ' + s.ve[i] + ' | total ' + (s.on[i] + s.pe[i] + s.ve[i])) + '\nFinished that day: ' + (s.out[i] || 0);
+        o.push('<rect x="' + svgNum(ml + i * slot) + '" y="' + mt + '" width="' + svgNum(slot) + '" height="' + ph + '" fill="transparent"><title>' + escHtml(tip) + '</title></rect>');
+      }
+      o.push('</svg>');
+      return o.join('');
+    }
+
+    function getWipWarnLines() {
+      var d = (wipDash && wipDash.warnLines) || [10, 20, 30], out = [];
+      for (var k = 1; k <= 3; k++) {
+        var el = $id('dash_w' + k), v = el ? parseFloat(el.value) : NaN;
+        out.push(isFinite(v) && v >= 0 ? v : d[k - 1]);
+      }
+      return out;
+    }
+    function setWipWarnInputs(arr) { for (var k = 1; k <= 3; k++) { var el = $id('dash_w' + k); if (el) el.value = arr[k - 1]; } }
+    function applyWipWarnLines() {
+      try { localStorage.setItem('wipWarnLines', JSON.stringify(getWipWarnLines())); } catch (e) {}
+      renderWipDashboard();
+    }
+    function resetWipWarnLines() {
+      var d = (wipDash && wipDash.warnLines) || [10, 20, 30]; setWipWarnInputs(d);
+      try { localStorage.removeItem('wipWarnLines'); } catch (e) {}
+      renderWipDashboard();
+    }
+
+    function selectDashFactory(name) {
+      dashFactory = name;
+      try { localStorage.setItem('wipDashFactory', name); } catch (e) {}
+      renderWipDashboard();
+    }
+
+    function renderDashTabs() {
+      var box = $id('dashTabs'); if (!box) return;
+      var h = '';
+      (wipDash.factories || []).forEach(function(f) {
+        var high = f.machineTotal > wipDash.highWip;
+        h += '<button type="button" class="dash-tab' + (f.name === dashFactory ? ' active' : '') + (high ? ' high' : '') + '" data-factory="' + escHtml(f.name) + '">' + escHtml(f.name)
+          + '<span class="dash-tab-cnt">Machine ' + f.machineTotal + (high ? ' ⚠' : '') + '</span></button>';
+      });
+      box.innerHTML = h;
+      Array.prototype.forEach.call(box.querySelectorAll('button'), function(b) { b.onclick = function() { selectDashFactory(b.getAttribute('data-factory')); }; });
+    }
+
+    function renderWipDashboard() {
+      var c = $id('dashChartContainer'); if (!c) return;
+      c.innerHTML = '';
+      if (!wipDash || !wipDash.factories || !wipDash.factories.length) {
+        var tb = $id('dashTabs'); if (tb) tb.innerHTML = '';
+        c.style.display = 'block';
+        c.innerHTML = '<p style="text-align:center;color:#c62828;">No CM site is set to show charts. Tick Daily report and charts in Notifications & Schedules. (Chưa chọn nhà máy nào để hiện biểu đồ. Hãy bật mục Báo cáo ngày và biểu đồ ở trang Thông báo và lịch chạy.)</p>'; return;
+      }
+      var f = null; wipDash.factories.forEach(function(x) { if (x.name === dashFactory) f = x; });
+      if (!f) { f = wipDash.factories[0]; dashFactory = f.name; }
+      renderDashTabs();
+      var lines = getWipWarnLines(), todayIdx = wipDash.days.indexOf(wipDash.today);
+      
+      var cols = window.innerWidth <= 800 ? 1 : 2;
+      c.style.display = 'grid';
+      var absTop = c.getBoundingClientRect().top + (window.pageYOffset || 0);
+      var cellH = cols === 1 ? 340 : Math.max(250, Math.floor((window.innerHeight - absTop - 14) / 2));
+      c.style.gridTemplateColumns = cols === 1 ? '1fr' : '1fr 1fr';
+      c.style.gridTemplateRows = 'repeat(' + (cols === 1 ? 4 : 2) + ', ' + cellH + 'px)';
+      var pending = [];
+      [['machine', 'Machine', 'units'], ['board', 'Board', 'pcs']].forEach(function(T) {
+        var s = f[T[0]], on = s.on[todayIdx] || 0, pe = s.pe[todayIdx] || 0, ve = s.ve[todayIdx] || 0, total = f[T[0] + 'Total'];
+        var high = T[0] === 'machine' && total > wipDash.highWip;
+        var out7 = 0; for (var q = Math.max(0, todayIdx - 6); q <= todayIdx; q++) out7 += (s.out[q] || 0);
+        [['wip'], ['out']].forEach(function(K) {
+          var card = document.createElement('div'); card.className = 'wip-card';
+          var head;
+          if (K[0] === 'wip') {
+            head = '<span class="wip-card-title">' + escHtml(f.name) + ' ' + T[1] + ' Repair WIP Trend</span>'
+              + '<span class="wip-badges"><span class="wip-badge' + (high ? ' high' : '') + '">Open today: ' + total + ' ' + T[2] + (high ? ' ⚠ High WIP' : '') + '</span>'
+              + '<span class="wip-sub"><i style="background:' + WIP_COLORS.on + '"></i>' + on + ' <i style="background:' + WIP_COLORS.pe + '"></i>' + pe + ' <i style="background:' + WIP_COLORS.ve + '"></i>' + ve + '</span></span>';
+          } else {
+            head = '<span class="wip-card-title">' + escHtml(f.name) + ' ' + T[1] + ' Repairs Finished per Day</span>'
+              + '<span class="wip-badges"><span class="wip-badge out">Done today: ' + (s.out[todayIdx] || 0) + ' ' + T[2] + '</span><span class="wip-sub">Last 7 days: ' + out7 + ' ' + T[2] + '</span></span>';
+          }
+          card.innerHTML = '<div class="wip-card-head">' + head + '</div><div class="wip-card-body"></div>';
+          c.appendChild(card); pending.push([card.lastChild, K[0], s, T[2]]);
+        });
+      });
+      pending.forEach(function(p) {
+        var w = p[0].clientWidth, h = p[0].clientHeight;
+        p[0].innerHTML = buildDashSvg(p[1], wipDash.days, p[2], lines, todayIdx, Math.max(200, w), Math.max(150, h), p[3]);
+      });
+    }
+
+    window.addEventListener('resize', function() {
+      clearTimeout(dashResizeTimer);
+      dashResizeTimer = setTimeout(function() {
+        var pg = $id('page-dashboard');
+        if (wipDash && pg && pg.classList.contains('active')) renderWipDashboard();
+      }, 150);
+    });
+
+    function loadDashboardCharts() {
+      var loadMsg = $id('dashLoadingMsg'), container = $id('dashChartContainer');
+      if (loadMsg) { loadMsg.style.display = 'block'; loadMsg.innerText = 'Building charts from Repair Data... (Đang dựng biểu đồ từ dữ liệu sửa chữa...)'; loadMsg.style.color = 'blue'; }
+      if (container) container.innerHTML = '';
+      google.script.run.withFailureHandler(function(err) {
+        if (loadMsg) { loadMsg.style.display = 'block'; loadMsg.style.color = 'red'; loadMsg.innerText = '❌ Load failed (Tải thất bại): ' + (err && err.message); }
+      }).withSuccessHandler(function(data) {
+        if (loadMsg) loadMsg.style.display = 'none';
+        wipDash = data;
+        var saved = null; try { saved = JSON.parse(localStorage.getItem('wipWarnLines') || 'null'); } catch (e) {}
+        setWipWarnInputs(Array.isArray(saved) && saved.length === 3 ? saved : (data.warnLines || [10, 20, 30]));
+        var sf = ''; try { sf = localStorage.getItem('wipDashFactory') || ''; } catch (e) {}
+        if (!dashFactory) dashFactory = sf;
+        renderWipDashboard();
+      }).getWipDashboardData();
+    }
+</script>

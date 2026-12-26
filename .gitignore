@@ -1,0 +1,7 @@
+node_modules/
+.clasprc.json
+*.log
+*.xlsx
+.env
+.env.*
+.claude/

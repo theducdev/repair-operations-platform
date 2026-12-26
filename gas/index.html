@@ -1,0 +1,81 @@
+<!DOCTYPE html> 
+<html>
+<head>
+  <base target="_top"> 
+  <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script> 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script> 
+  
+<?!= include('style'); ?>
+</head>
+<body>
+
+  <div id="loginModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header"> 🔐 System Access (Xác thực quyền truy cập) </div>
+      <div class="modal-content">
+        <p>This system is protected. Sign in to get edit access, or continue as a guest to view data only. (Hệ thống được bảo vệ. Đăng nhập để có quyền chỉnh sửa, hoặc vào với tư cách khách nếu chỉ cần tra cứu.)</p>
+        <div class="modal-form-group"> <label>Email</label> <input type="email" id="loginEmail" placeholder="Enter your email"> </div>
+        <div class="modal-form-group"> <label>Passcode</label> <input type="password" id="loginPin" placeholder="••••••••"> </div>
+        <div id="loginMsg" style="color: red; font-size: 14px; text-align: center; min-height: 20px; font-weight: bold; margin-top: -5px;"></div>
+        <div class="modal-buttons">
+          <button class="btn-auth-login" onclick="executeLogin()">Sign In (Edit Access)</button>
+          <button class="btn-auth-guest" onclick="closeLoginModal()">Continue as Guest (Read-Only)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="header">
+    <div class="logo"><span class="logo-ufi">Ufi</span><span class="logo-space">Space</span></div>
+    <div class="title-container">
+      <div class="title">Repair Operations Integration Platform</div>
+      <div style="font-size: 14px; color: #9fc3e6; margin-top: 4px; letter-spacing: 1px;">(Nền tảng tích hợp nghiệp vụ sửa chữa)</div>
+    </div>
+    <div class="header-spacer" id="userInfoDisplay" style="text-align:right; font-size:13px; font-weight:bold; color:#bfe3ff; padding-right:20px;"> Loading access... </div>
+  </div>
+
+  <div class="nav-bar">
+    <button id="nav-dashboard" class="active" onclick="switchPage('page-dashboard', this); loadDashboardCharts();">📊 Dashboard</button>
+    <button id="nav-guide" onclick="switchPage('page-guide', this); loadRepairGuide();">📖 Repair Guide</button>
+    <button id="nav-main" onclick="switchPage('page-main', this)">📝 New Repair Ticket</button>
+    <button id="nav-pending" onclick="switchPage('page-pending', this); loadPending();">⏳ Open Tickets</button>
+    <button id="nav-search" onclick="switchPage('page-search', this)">🔍 Search</button>
+    <button id="nav-errorcode" onclick="switchPage('page-errorcode', this); loadErrorCodes();">📖 Error Code</button>
+    <button id="nav-errormgr" onclick="switchPage('page-errormgr', this); initErrorMgr();">🛠️ Error Code Maintenance</button>
+    <button id="nav-notify" onclick="switchPage('page-notify', this); initNotifyPage();">📧 Notifications & Schedules</button>
+    <button id="nav-edit" onclick="switchPage('page-edit', this)" style="display:none;">✏️ Edit Ticket</button>
+    <button id="nav-advanced" onclick="switchPage('page-advanced', this); drawAdvancedCharts();">📈 Advanced Statistics</button>
+    <button id="nav-rma" onclick="switchPage('page-rma', this)">📥 RMA Entry</button>
+    <button id="nav-mrpending" onclick="switchPage('page-mrpending', this); loadMRPending();" style="display:none;">⏳ MR Open</button>
+    <button id="nav-mrsearch" onclick="switchPage('page-mrsearch', this)" style="display:none;">🔎 MR Search</button>
+    <button id="nav-edit-rma" onclick="switchPage('page-edit-rma', this)" style="display:none;">✏️ Edit MR</button>
+  </div>
+
+  
+  
+<?!= include('script-core'); ?>
+
+  
+  
+<?!= include('page-dashboard'); ?>
+  
+<?!= include('page-notify'); ?>
+  
+<?!= include('page-guide'); ?>
+  
+<?!= include('page-repair-form'); ?>
+  
+<?!= include('page-master-report'); ?>
+  
+<?!= include('page-records'); ?>
+  
+<?!= include('page-error-code'); ?>
+  
+<?!= include('page-advanced'); ?>
+
+  
+  
+<?!= include('script-tooltips'); ?>
+<?!= include('script-startup'); ?>
+</body>
+</html>

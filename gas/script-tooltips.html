@@ -1,0 +1,96 @@
+<script>
+    // Vietnamese tooltips for short English labels. Looked up on hover or focus, so labels drawn later work too.
+    // Keys: label text without leading icons, trailing colon or star; every number is written as #.
+    var TOOLTIP_VI = {
+      // menu
+      'Dashboard': 'Bảng điều hành', 'Repair Guide': 'Hướng dẫn sửa chữa', 'New Repair Ticket': 'Tạo phiếu sửa chữa', 'Open Tickets': 'Phiếu chưa đóng',
+      'Search': 'Tìm kiếm', 'Error Code': 'Từ điển mã lỗi', 'Error Code Maintenance': 'Quản lý mã lỗi', 'Notifications & Schedules': 'Thông báo và lịch chạy',
+      'Edit Ticket': 'Sửa phiếu', 'Advanced Statistics': 'Thống kê nâng cao', 'RMA Entry': 'Nhập phiếu RMA', 'MR Open': 'Phiếu MR chưa đóng',
+      'MR Search': 'Tìm kiếm phiếu MR', 'Edit MR': 'Sửa phiếu MR',
+      // sign-in and role
+      'Email': 'Địa chỉ email', 'Enter your email': 'Nhập email của bạn', 'Passcode': 'Mật khẩu', 'Sign In (Edit Access)': 'Đăng nhập để có quyền chỉnh sửa',
+      'Continue as Guest (Read-Only)': 'Vào với tư cách khách, chỉ xem', 'Sign In / Switch': 'Đăng nhập hoặc đổi tài khoản', 'Loading access...': 'Đang tải quyền truy cập',
+      '[Guest]': 'Khách, chỉ xem', '[Viewer]': 'Chỉ xem', '[Editor]': 'Biên tập viên, được tạo và sửa phiếu', '[Superuser]': 'Quản trị viên',
+      // common buttons
+      'Apply': 'Áp dụng', 'Reset': 'Khôi phục mặc định', 'Refresh': 'Làm mới', 'Reload': 'Tải lại', 'Export Excel': 'Xuất Excel', 'Previous': 'Trang trước', 'Next': 'Trang sau',
+      'Go': 'Đi tới trang', 'Go to page': 'Đi tới trang số', 'Page # / #': 'Trang hiện tại / tổng số trang', 'Edit': 'Sửa', 'Update': 'Lưu thay đổi', 'Update MR': 'Lưu thay đổi phiếu MR',
+      'Back': 'Quay lại, không lưu', 'Submit': 'Gửi phiếu', 'Processing...': 'Đang xử lý', 'Clear': 'Xoá để nhập lại', 'Import': 'Bắt đầu nạp', 'Search / Refresh': 'Tìm hoặc làm mới',
+      'Review / Edit': 'Xem lại và sửa', 'Submit Master Report': 'Gửi phiếu Master Report', 'Analyze': 'Bắt đầu phân tích', 'Insert': 'Chèn ảnh vào nội dung', 'Delete': 'Xoá',
+      // dashboard
+      'Warning Lines': 'Ngưỡng cảnh báo', 'Machine #': 'Số máy đang chờ sửa', 'Machine # ⚠': 'Số máy đang chờ sửa, vượt ngưỡng',
+      'Open today: # units': 'Số máy đang chờ sửa hôm nay', 'Open today: # pcs': 'Số bo mạch đang chờ sửa hôm nay', 'Open today: # units ⚠ High WIP': 'Số máy đang chờ sửa hôm nay, vượt ngưỡng',
+      'Done today: # units': 'Số máy sửa xong hôm nay', 'Done today: # pcs': 'Số bo mạch sửa xong hôm nay', 'Last # days: # units': 'Số máy sửa xong trong 7 ngày gần nhất', 'Last # days: # pcs': 'Số bo mạch sửa xong trong 7 ngày gần nhất',
+      '*Machine #': 'Nhà máy, kèm số máy đang chờ sửa', '*Machine # ⚠': 'Nhà máy, kèm số máy đang chờ sửa, vượt ngưỡng',
+      '# # #': 'Lần lượt: on going (đang sửa), pending (tạm chờ), verifying (đang kiểm tra)',
+      '*Machine Repair WIP Trend': 'Xu hướng số máy chờ sửa', '*Board Repair WIP Trend': 'Xu hướng số bo mạch chờ sửa',
+      '*Machine Repairs Finished per Day': 'Số máy sửa xong mỗi ngày', '*Board Repairs Finished per Day': 'Số bo mạch sửa xong mỗi ngày',
+      // ticket fields and columns
+      'Repair Type': 'Loại sửa chữa', 'Machine Repair': 'Sửa máy', 'Board Repair': 'Sửa bo mạch', 'No type': 'Chưa ghi loại', 'CM Site': 'Nhà máy', 'Location': 'Nhà máy, hoặc vị trí lỗi trên linh kiện',
+      'Model Name': 'Tên model', 'Build': 'Bản build', 'SKU NO.': 'Mã SKU', 'SN': 'Số sê-ri', 'S/N': 'Số sê-ri', 'SN (separate several with ,)': 'Số sê-ri, nhiều số cách nhau bằng dấu phẩy',
+      'S/N (separate several with ,)': 'Số sê-ri, nhiều số cách nhau bằng dấu phẩy', 'Failure Station': 'Trạm phát hiện lỗi', 'Station': 'Trạm phát hiện lỗi', 'Failure date': 'Ngày lỗi', 'Fail Date': 'Ngày lỗi',
+      'Test Failure Code': 'Mã lỗi kiểm thử', 'Fail Code': 'Mã lỗi kiểm thử', 'Root Cause': 'Nguyên nhân gốc', 'Failure log. (Description)': 'Log lỗi, mô tả lỗi', 'Failure Log': 'Log lỗi', 'Action': 'Cách xử lý',
+      'Attachments (multiple files, #MB in total)': 'Tệp đính kèm, chọn được nhiều tệp, tổng tối đa 20MB', 'Attachments (multiple files)': 'Tệp đính kèm, chọn được nhiều tệp', 'Add Attachments': 'Thêm tệp đính kèm mới, tệp cũ giữ nguyên',
+      'Status': 'Trạng thái', 'on going': 'Đang sửa', 'Pending': 'Tạm chờ', 'Verifying': 'Đang kiểm tra lại', 'Close': 'Đã đóng', 'Operator': 'Người phụ trách', 'Category': 'Phân loại, nhóm linh kiện', 'Responsibility': 'Trách nhiệm', 'Resp.': 'Trách nhiệm',
+      'Finished Date': 'Ngày sửa xong', 'Defect code': 'Mã khuyết tật', 'Defect Code': 'Mã khuyết tật', 'Remark': 'Ghi chú', 'Repair Day (auto)': 'Số ngày sửa, tự tính', 'Repair Day': 'Số ngày sửa',
+      'Actions': 'Thao tác', 'Files': 'Tệp đính kèm', 'Open': 'Mở tệp', 'File #': 'Mở tệp đính kèm', '(no files)': 'Chưa có tệp', 'Last Editor': 'Người sửa cuối', 'Date Range': 'Khoảng ngày', 'Total': 'Tổng cộng', 'Total open': 'Tổng số phiếu chưa đóng',
+      '# units': 'Số lượng', '*Open Tickets': 'Số phiếu chưa đóng của nhà máy', '*(MR WIP)': 'Số phiếu MR chưa đóng của nhà máy',
+      'By SN': 'Tìm theo số sê-ri', 'By Model': 'Tìm theo model', 'By Failure log': 'Tìm theo log lỗi', 'By Test Failure Code': 'Tìm theo mã lỗi kiểm thử', 'By Defect Code': 'Tìm theo mã khuyết tật',
+      'Keyword...': 'Nhập từ khoá', 'Select or type...': 'Chọn trong danh sách hoặc gõ', 'Select or type a Fail Code...': 'Chọn hoặc gõ mã lỗi kiểm thử', 'Select or type a Defect Code...': 'Chọn hoặc gõ mã khuyết tật',
+      'Type to search, then pick from the list...': 'Gõ để tìm rồi chọn trong danh sách', 'Type to search...': 'Gõ để tìm', 'e.g. #, #': 'Ví dụ: 123456, 789012', 'example: #, #': 'Ví dụ: 123456, 789012',
+      // RMA fields
+      'Excel Import': 'Nạp từ file Excel', 'Part Number': 'Mã linh kiện', 'RMA No.': 'Số RMA', 'E-service or CRM data': 'Dữ liệu từ E-service hoặc CRM', 'kid': 'Mã kid trên CRM', 'Subject': 'Tiêu đề yêu cầu', 'Priority': 'Mức ưu tiên', 'Assignee': 'Người được giao',
+      'Firmware version': 'Phiên bản firmware', 'TAC Status': 'Trạng thái TAC', 'AE Failure Duplication': 'AE tái hiện lỗi', 'Customer Ticket Number': 'Số ticket của khách hàng', 'Request date': 'Ngày yêu cầu', 'Request Date': 'Ngày yêu cầu',
+      'Ufi RMA Case number': 'Số case RMA của Ufi', 'Ufi RMA Case': 'Số case RMA của Ufi', 'Case Number': 'Số case', 'In/Out Warranty': 'Còn hoặc hết bảo hành', 'Customer Return Tracking No.': 'Mã vận đơn khách gửi trả',
+      'RMA Failure Description': 'Mô tả lỗi RMA', 'Failure Description': 'Mô tả lỗi', 'TAC Issue No': 'Số vấn đề TAC', 'Replaced / Repaired Board': 'Bo mạch đã thay hoặc sửa', 'Warranty Label (Y/N)': 'Tem bảo hành (có/không)',
+      'Actual Failure symptom': 'Hiện tượng lỗi thực tế', 'Received Date': 'Ngày nhận hàng', 'Provide CID report date': 'Ngày gửi báo cáo CID', 'Incoming Visual Inspection': 'Kiểm tra ngoại quan khi nhận', 'CID or not': 'Có phải CID không',
+      'Ufi agrees to repair CID date': 'Ngày Ufi đồng ý sửa CID', 'Due Date': 'Hạn hoàn thành', 'Pre-Test Start Date': 'Ngày bắt đầu kiểm tra trước', 'Repairing Start Date': 'Ngày bắt đầu sửa', 'Full Function Test Start Date': 'Ngày bắt đầu kiểm tra toàn bộ chức năng',
+      'Debug Action': 'Cách xử lý khi debug', 'Return to Factory Information': 'Thông tin trả về nhà máy', 'Report FA Date': 'Ngày báo cáo phân tích lỗi', 'Return to CUST Address': 'Địa chỉ trả khách hàng', 'Ship back date': 'Ngày gửi trả',
+      'Repaired Return Tracking No': 'Mã vận đơn gửi trả sau sửa', 'Repair/Rework': 'Sửa hoặc làm lại', 'TAT': 'Thời gian xử lý (TAT)', 'TAT-Adjustment': 'Điều chỉnh TAT', 'TAT-Adjustment Reason': 'Lý do điều chỉnh TAT',
+      'Material Part Number': 'Mã vật tư', 'QTY': 'Số lượng', 'Replaced Old SN': 'SN linh kiện cũ', 'Replaced New SN': 'SN linh kiện mới', 'Material Type': 'Loại vật tư', 'RMA Location': 'Địa điểm RMA', 'Search S/N...': 'Tìm theo số sê-ri',
+      // guide
+      'Add Guide Article': 'Thêm bài hướng dẫn', 'Close Form': 'Đóng form', 'Title': 'Tiêu đề', 'Content': 'Nội dung', 'Test Error Code (multiple)': 'Mã lỗi kiểm thử, chọn được nhiều', 'Reload List': 'Tải lại danh sách',
+      'Images (max #, compressed on upload)': 'Ảnh, tối đa 10 ảnh, tự nén khi tải lên', 'Submit Article': 'Gửi bài', 'Submitting...': 'Đang gửi', 'Search guides': 'Tìm bài hướng dẫn', 'e.g. Memory test Fail': 'Ví dụ: Memory test Fail',
+      'Filter the list (code / flow / description / CMD)...': 'Lọc danh sách theo mã, quy trình, mô tả, CMD', 'Enter repair steps or notes...': 'Nhập các bước sửa hoặc ghi chú', 'Filter by title, content or Test Error Code...': 'Lọc theo tiêu đề, nội dung hoặc mã lỗi',
+      'Troubleshooting': 'Xử lý sự cố', 'Repair Knowledge': 'Kinh nghiệm sửa chữa', 'Test Commands': 'Lệnh kiểm thử', 'Img #': 'Ảnh số', '*Created by:': 'Người tạo và thời điểm tạo',
+      // error codes
+      'View': 'Kiểu xem', 'CMD': 'Lệnh', 'Fail Keyword': 'Từ khoá báo lỗi', 'Code': 'Mã', 'Description': 'Mô tả lỗi', 'Vietnamese': 'Mô tả tiếng Việt', 'Note': 'Giải thích', 'Trigger CMD': 'Lệnh gây lỗi', 'Flow': 'Tên quy trình',
+      'Create': 'Loại mã cần tạo', 'Test Error Code': 'Mã lỗi kiểm thử', 'Code (auto number)': 'Mã, tự đánh số', 'Vietnamese Description': 'Mô tả tiếng Việt', 'Create Defect Code': 'Tạo mã khuyết tật', 'Create Test Error Code': 'Tạo mã lỗi kiểm thử',
+      '① Flow Category (digit #)': 'Loại quy trình, ký tự thứ 1', '② Test Flow (digits #-#, auto number)': 'Quy trình kiểm thử, ký tự 2-3, tự đánh số', 'Flow Name (new flow)': 'Tên quy trình mới', 'Flow No. (auto)': 'Số quy trình, tự đánh',
+      'Symptom No. (digits #-#, auto number)': 'Số hiện tượng, ký tự 4-7, tự đánh số', '③ Description (symptom)': 'Mô tả hiện tượng lỗi', '④ Trigger CMD (multiple)': 'Lệnh gây lỗi, nhập được nhiều', '⑤ Fail Keyword (multiple)': 'Từ khoá báo lỗi, nhập được nhiều',
+      'Add CMD': 'Thêm lệnh', 'Add Keyword': 'Thêm từ khoá', 'Resulting Test Error Code': 'Mã và mô tả sẽ được tạo', 'e.g. snake_test': 'Ví dụ: snake_test', 'e.g. packet lost': 'Ví dụ: packet lost', 'e.g. mất gói tin': 'Ví dụ mô tả tiếng Việt',
+      'e.g. snake -a -t #': 'Ví dụ một lệnh', 'e.g. packet loss': 'Ví dụ một từ khoá',
+      // notifications
+      'Daily report & charts': 'Báo cáo ngày và biểu đồ', 'New code notice': 'Thông báo mã mới', 'CM site name, e.g. CTU': 'Tên nhà máy, ví dụ CTU', 'CM site name': 'Tên nhà máy', 'Add Site / Group': 'Thêm nhà máy hoặc nhóm', 'Save Lists': 'Lưu danh sách',
+      'Reload (discard changes)': 'Tải lại, bỏ thay đổi chưa lưu', '● Unsaved changes': 'Có thay đổi chưa lưu', 'Recipients (To)': 'Người nhận chính', 'Copy (CC)': 'Người nhận bản sao', '# people': 'Số người', 'Add': 'Thêm người nhận', '✕': 'Xoá dòng này',
+      'Enabled': 'Đang bật', 'Not enabled': 'Đang tắt', '*(#:#)': 'Lịch chạy hằng ngày', 'Daily WIP Snapshot (#:#)': 'Chụp số WIP hằng ngày', 'Daily Repair Report (one mail per site)': 'Báo cáo sửa chữa hằng ngày, mỗi nhà máy một thư', 'New Code Notice (daily #:#)': 'Thông báo mã mới hằng ngày',
+      'Enable (daily #:#)': 'Bật lịch chạy hằng ngày', 'Reset to daily #:#': 'Đặt lại lịch chạy hằng ngày', 'Disable': 'Tắt lịch', 'Test': 'Gửi thử', 'Send me a test report': 'Gửi báo cáo thử cho tôi', 'Send me a test mail': 'Gửi thư thử cho tôi'
+    };
+
+    function tooltipKey(text) {
+      return String(text || '').replace(/\s+/g, ' ').trim().replace(/^[^\p{L}\p{N}(\[●①②③④⑤✕]+/u, '').replace(/[\s:*＊]+$/, '').replace(/\d+/g, '#');
+    }
+    function tooltipFor(text) {
+      var key = tooltipKey(text);
+      if (!key || key.length > 80) return '';
+      if (Object.prototype.hasOwnProperty.call(TOOLTIP_VI, key)) return TOOLTIP_VI[key];
+      for (var k in TOOLTIP_VI) { if (k.charAt(0) === '*' && (key.slice(-(k.length - 1)) === k.slice(1) || (k.slice(-1) === ':' && key.indexOf(k.slice(1)) === 0))) return TOOLTIP_VI[k]; }
+      return '';
+    }
+    function ownText(el) {
+      var t = '';
+      for (var i = 0; i < el.childNodes.length; i++) { if (el.childNodes[i].nodeType === 3) t += el.childNodes[i].nodeValue; }
+      return t.trim();
+    }
+    function applyTooltip(e) {
+      var el = e.target;
+      for (var depth = 0; el && el.nodeType === 1 && el !== document.body && depth < 3; depth++, el = el.parentNode) {
+        if (el.namespaceURI !== 'http://www.w3.org/1999/xhtml') return;
+        if (el.hasAttribute('title') && !el.hasAttribute('data-vi')) return;
+        var text = ownText(el), vi = (text && tooltipFor(text)) || tooltipFor(el.getAttribute('placeholder')) || (el.children.length && el.textContent.length < 90 ? tooltipFor(el.textContent) : '');
+        if (vi) { el.setAttribute('title', vi); el.setAttribute('data-vi', '1'); return; }
+        if (el.hasAttribute('data-vi')) { el.removeAttribute('title'); el.removeAttribute('data-vi'); }
+      }
+    }
+    document.addEventListener('mouseover', applyTooltip, true);
+    document.addEventListener('focusin', applyTooltip, true);
+</script>

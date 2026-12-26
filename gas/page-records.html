@@ -1,0 +1,294 @@
+  <div id="page-pending" class="page">
+    <div class="container" style="max-width: 98%;">
+      <div class="section-title" style="margin-bottom: 10px;">⏳ Open Tickets (Phiếu chưa đóng)</div>
+      <div id="pendingSummaryContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 20px;"></div>
+      <div class="toolbar-box">
+        <label style="font-weight:bold;">Repair Type:</label> <select id="pendingRepairTypeFilter" onchange="filterPendingData()" style="padding:6px; border:1px solid #ccc; border-radius:4px; width:140px;"> <option value="">-- All --</option> <option value="Machine Repair">Machine Repair</option> <option value="Board Repair">Board Repair</option> </select> <span style="border-left: 2px solid #ccc; height: 20px; margin: 0 8px;"></span>
+        <label style="font-weight:bold;">CM Site:</label> <select id="pendingCmFilter" onchange="updatePendingProjects(); updatePendingOperators();" style="padding:6px; border:1px solid #ccc; border-radius:4px; width:100px;"> <option value="">-- All --</option> </select> <span style="border-left: 2px solid #ccc; height: 20px; margin: 0 8px;"></span>
+        <label style="font-weight:bold;">Model Name:</label> <select id="pendingProjectFilter" style="padding:6px; border:1px solid #ccc; border-radius:4px; width:120px;"> <option value="">-- All --</option> </select> <span style="border-left: 2px solid #ccc; height: 20px; margin: 0 8px;"></span>
+        <label style="font-weight:bold;">Status:</label> <select id="pendingStatusFilter" style="padding:6px; border:1px solid #ccc; border-radius:4px; width:100px;"> <option value="">-- All --</option> </select> <span style="border-left: 2px solid #ccc; height: 20px; margin: 0 8px;"></span>
+        <label style="font-weight:bold;">Operator:</label> <select id="pendingOperatorFilter" style="padding:6px; border:1px solid #ccc; border-radius:4px; width:100px;"> <option value="">-- All --</option> </select> <span style="border-left: 2px solid #ccc; height: 20px; margin: 0 8px;"></span>
+        <label style="font-weight:bold;">Date Range:</label> <input type="date" id="pendingStart"> ~ <input type="date" id="pendingEnd">
+        <div style="flex-basis: 100%; height: 10px;"></div> 
+        <label><input type="radio" name="pendingSearchType" value="sn" checked onchange="updatePendingInputDatalist()"> By SN</label> <label><input type="radio" name="pendingSearchType" value="project" onchange="updatePendingInputDatalist()"> By Model</label> <label><input type="radio" name="pendingSearchType" value="message" onchange="updatePendingInputDatalist()"> By Failure log</label> <label><input type="radio" name="pendingSearchType" value="failCode" onchange="updatePendingInputDatalist()"> By Test Failure Code</label> <label><input type="radio" name="pendingSearchType" value="defectCode" onchange="updatePendingInputDatalist()"> By Defect Code</label>
+        <input type="text" id="pendingSearchInput" placeholder="Keyword..." style="padding:8px; width:220px; border:1px solid #ccc; border-radius:4px; margin-left: 5px;"> <button class="btn" style="padding: 8px 15px; margin:0;" onclick="filterPendingData()">Search</button> <button class="btn" style="padding: 8px 15px; margin:0; background-color:#28a745;" onclick="exportPendingXLSX()">📥 Export Excel</button>
+      </div>
+      <div id="pendingMsg" style="text-align:center; color:blue;">Loading... (Đang tải...)</div>
+      <div class="table-responsive">
+        <table id="pendingTable" style="display:none;">
+          <thead>
+            <tr> <th>Actions</th><th>SN</th><th>Location</th><th>Model Name</th><th>Build</th><th>SKU NO.</th><th>Station</th><th>Fail Date</th> <th style="max-width: 180px;">Fail Code</th> <th style="min-width: 250px;">Failure Log</th> <th style="min-width: 200px;">Action</th> <th>Status</th><th>Operator</th><th>Repair Day</th> <th>Files</th> </tr>
+          </thead>
+          <tbody id="pendingTbody"></tbody> </table>
+      </div>
+      <div id="pendingPagination" class="pagination" style="display:none;"> <button id="btnPendingPrev" class="btn" onclick="prevPendingPage()">Previous</button> 
+      <span id="pendingPageInfo">Page 1 / 1</span> <button id="btnPendingNext" class="btn" onclick="nextPendingPage()">Next</button> </div>
+    </div>
+  </div>
+
+  <div id="page-search" class="page">
+    <div class="container" style="max-width: 98%;">
+      <div class="section-title">🔍 Search (Tìm kiếm)</div>
+      <div class="toolbar-box">
+        <label style="font-weight:bold;">Repair Type:</label> <select id="searchRepairTypeFilter" style="padding:6px; border:1px solid #ccc; border-radius:4px; width:140px;"> <option value="">-- All --</option> <option value="Machine Repair">Machine Repair</option> <option value="Board Repair">Board Repair</option> </select> <span style="border-left: 2px solid #ccc; height: 20px; margin: 0 10px;"></span>
+        <label style="font-weight:bold;">CM Site:</label> <select id="searchCmFilter" onchange="updateSearchProjects()" style="padding:6px; border:1px solid #ccc; border-radius:4px; width:120px;"><option value="">-- All --</option></select> <span style="border-left: 2px solid #ccc; height: 20px; margin: 0 10px;"></span>
+        <label style="font-weight:bold;">Model Name:</label> <select id="searchProjectFilter" style="padding:6px; border:1px solid #ccc; border-radius:4px; width:140px;"><option value="">-- All --</option></select> <span style="border-left: 2px solid #ccc; height: 20px; margin: 0 10px;"></span>
+        <label style="font-weight:bold;">Status:</label> <select id="searchStatusFilter" style="padding:6px; border:1px solid #ccc; border-radius:4px; width:100px;"><option value="">-- All --</option></select> <span style="border-left: 2px solid #ccc; height: 20px; margin: 0 10px;"></span>
+        <label style="font-weight:bold;">Date Range:</label> <input type="date" id="searchStart"> ~ <input type="date" id="searchEnd">
+        <div style="flex-basis: 100%; height: 10px;"></div> 
+        <label><input type="radio" name="searchType" value="sn" checked onchange="updateSearchInputDatalist()"> By SN</label> <label><input type="radio" name="searchType" value="project" onchange="updateSearchInputDatalist()"> By Model</label> <label><input type="radio" name="searchType" value="message" onchange="updateSearchInputDatalist()"> By Failure log</label> <label><input type="radio" name="searchType" value="failCode" onchange="updateSearchInputDatalist()"> By Test Failure Code</label> <label><input type="radio" name="searchType" value="defectCode" onchange="updateSearchInputDatalist()"> By Defect Code</label>
+        <input type="text" id="searchInput" placeholder="Keyword..." style="padding:8px; width:220px; border:1px solid #ccc; border-radius:4px; margin-left: 5px;"> <button class="btn" style="padding: 8px 15px; margin:0;" onclick="runSearch()">Search</button> <button class="btn" style="padding: 8px 15px; margin:0; background-color:#28a745;" onclick="exportSearchXLSX()">📥 Export Excel</button>
+      </div>
+      <div id="searchMsg" style="text-align:center; color:blue;"></div>
+      <div class="table-responsive">
+        <table id="searchTable" style="display:none;">
+          <thead>
+            <tr> <th>Actions</th><th>SN</th><th>Location</th><th>Model Name</th><th>Build</th><th>SKU NO.</th><th>Station</th><th>Fail Date</th> <th style="max-width: 180px;">Fail Code</th> <th style="min-width: 400px;">Failure Log</th> <th style="min-width: 400px;">Action</th> <th style="min-width: 100px; max-width: 150px;">Root Cause</th> <th>Resp.</th><th>Status</th> <th>Finished Date</th><th>Operator</th><th>Category</th> <th style="max-width: 100px;">Location</th> <th style="min-width: 150px;">Remark</th> <th style="max-width: 80px;">Defect code</th> <th>Files</th> <th>Last Editor</th> </tr>
+          </thead>
+          <tbody id="searchTbody"></tbody>
+        </table>
+      </div>
+<div id="searchPagination" class="pagination" style="display:none;"> 
+        <button id="btnSearchPrev" class="btn" onclick="prevSearchPage()">Previous</button> 
+        <span id="searchPageInfo">Page 1 / 1</span> 
+        <button id="btnSearchNext" class="btn" onclick="nextSearchPage()">Next</button> 
+        <span style="margin-left:15px; font-size:14px; color:#555; font-weight:bold;">Go to page <input type="number" id="searchJumpPage" min="1" style="width:55px; padding:4px; text-align:center; border:1px solid #ccc; border-radius:4px; font-size:13px;"></span>
+        <button class="btn" style="padding:5px 12px; font-size:13px; margin:0; background-color:#6c757d;" onclick="jumpToSearchPage()">Go</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+    var pendingAllData = [], pendingFilteredData = [], pendingPage = 1; 
+    var searchData = [], searchPage = 1; 
+    function updateSearchInputDatalist() {
+      var type = document.querySelector('input[name="searchType"]:checked').value;
+      var inputEl = document.getElementById('searchInput');
+      if (type === 'failCode') { inputEl.setAttribute('list', 'dl_tfc'); inputEl.placeholder = "Select or type a Fail Code..."; } 
+      else if (type === 'defectCode') { inputEl.setAttribute('list', 'dl_dfc'); inputEl.placeholder = "Select or type a Defect Code..."; } 
+      else { inputEl.removeAttribute('list'); inputEl.placeholder = "Keyword..."; }
+    }
+
+    function updatePendingInputDatalist() {
+      var type = document.querySelector('input[name="pendingSearchType"]:checked').value;
+      var inputEl = document.getElementById('pendingSearchInput');
+      if (type === 'failCode') { inputEl.setAttribute('list', 'dl_tfc'); inputEl.placeholder = "Select or type a Fail Code..."; } 
+      else if (type === 'defectCode') { inputEl.setAttribute('list', 'dl_dfc'); inputEl.placeholder = "Select or type a Defect Code..."; } 
+      else { inputEl.removeAttribute('list'); inputEl.placeholder = "Keyword..."; }
+    }
+
+    function updatePendingOperators() {
+      var cm = document.getElementById('pendingCmFilter').value;
+      var oEl = document.getElementById('pendingOperatorFilter');
+      if (!oEl) return;
+      var currentVal = oEl.value;
+      oEl.innerHTML = '<option value="">-- All --</option>'; 
+      var opers = [];
+      for(var i=1; i<globalMenuData.length; i++) { 
+        if (cm === "" || globalMenuData[i][colMap.operKey] === cm) { 
+          var op = globalMenuData[i][colMap.operList];
+          if (op && opers.indexOf(op) === -1) opers.push(op); 
+        } 
+      }
+      opers.forEach(function(op) { 
+        var opt = document.createElement('option'); opt.value = opt.text = op; 
+        if(op === currentVal) opt.selected = true;
+        oEl.appendChild(opt); 
+      });
+    }
+
+    function updateSearchProjects() {
+      var cm = document.getElementById('searchCmFilter').value, pEl = document.getElementById('searchProjectFilter'); if (!pEl) return;
+      pEl.innerHTML = '<option value="">-- All --</option>'; var projs = [];
+      for(var i=1; i<globalMenuData.length; i++) { if (cm === "" || globalMenuData[i][colMap.projKey] === cm) { var p = globalMenuData[i][colMap.projList]; if (p && projs.indexOf(p) === -1) projs.push(p); } }
+      projs.forEach(function(p) { var o = document.createElement('option'); o.value = o.text = p; pEl.appendChild(o); });
+    }
+
+    function updatePendingProjects() {
+      var cm = document.getElementById('pendingCmFilter').value, pEl = document.getElementById('pendingProjectFilter'); if (!pEl) return;
+      pEl.innerHTML = '<option value="">-- All --</option>'; var projs = [];
+      for(var i=1; i<globalMenuData.length; i++) { if (cm === "" || globalMenuData[i][colMap.projKey] === cm) { var p = globalMenuData[i][colMap.projList]; if (p && projs.indexOf(p) === -1) projs.push(p); } }
+      projs.forEach(function(p) { var o = document.createElement('option'); o.value = o.text = p; pEl.appendChild(o); });
+    }
+
+    function loadPending() {
+      document.getElementById('pendingTable').style.display = 'none'; document.getElementById('pendingPagination').style.display = 'none'; document.getElementById('pendingMsg').innerText = "Loading... (Đang tải...)";
+      google.script.run.withSuccessHandler(data => { 
+        pendingAllData = data; var pStatus = document.getElementById('pendingStatusFilter');
+        if(pStatus) { var currentStatus = pStatus.value; pStatus.innerHTML = '<option value="">-- All --</option>'; var statuses = []; for(var i=1; i<data.length; i++) { var s = data[i][12]; if(s && statuses.indexOf(s) === -1) statuses.push(s); }
+            statuses.forEach(s => { var o = document.createElement('option'); o.value = o.text = s; if(s === currentStatus) o.selected = true; pStatus.appendChild(o); }); }
+        filterPendingData(); 
+      }).getPendingRecordsByCM("");
+    }
+
+function renderPendingSummary() {
+      var summary = {};
+      for (var i = 0; i < pendingFilteredData.length; i++) { 
+        var r = pendingFilteredData[i]; 
+        var oem = r[0] || "Unknown OEM"; 
+        var repairType = r[23] || "No type"; 
+        var status = r[12] || "Unknown Status"; 
+        
+        if (!summary[oem]) summary[oem] = {}; 
+        if (!summary[oem][repairType]) summary[oem][repairType] = {}; 
+        if (!summary[oem][repairType][status]) summary[oem][repairType][status] = 0; 
+        summary[oem][repairType][status]++;
+      }
+      
+      var container = document.getElementById('pendingSummaryContainer'); 
+      if (!container) return; 
+      container.innerHTML = ''; 
+      var oems = Object.keys(summary).sort();
+      if (oems.length === 0) { container.style.display = 'none'; return; }
+      container.style.display = 'grid';
+      
+      oems.forEach(oem => {
+        var card = document.createElement('div'); card.className = 'summary-card';
+        var html = '<div class="summary-title"><span>🏭 ' + escHtml(oem) + ' Open Tickets</span></div>';
+        
+        var repairTypes = Object.keys(summary[oem]).sort(); 
+        var total = 0;
+        
+        
+        repairTypes.forEach(type => {
+          
+          html += '<div style="font-weight: bold; color: #0056b3; margin-top: 10px; margin-bottom: 4px; border-bottom: 1px solid #e3f2fd; font-size: 13px;">🛠️ ' + escHtml(type) + '</div>';
+          
+          var statuses = Object.keys(summary[oem][type]).sort();
+          statuses.forEach(s => { 
+            var count = summary[oem][type][s]; 
+            total += count; 
+            html += '<div class="summary-item" style="padding-left: 10px;"><span>' + escHtml(s) + '</span><span class="summary-count">' + count + ' units</span></div>'; 
+          });
+        });
+        
+        html += '<div class="summary-item" style="border-top: 1px dashed #ccc; padding-top: 8px; margin-top: 8px;"><span style="font-weight:bold; color:#000;">Total</span><span class="summary-count" style="color:#000; background:#e0e0e0;">' + total + ' units</span></div>';
+        card.innerHTML = html; container.appendChild(card);
+      });
+    }
+
+    function filterPendingData() {
+      var filterCm = document.getElementById('pendingCmFilter').value, filterProj = document.getElementById('pendingProjectFilter').value, filterStatus = document.getElementById('pendingStatusFilter').value, filterOper = document.getElementById('pendingOperatorFilter').value, filterRepairType = document.getElementById('pendingRepairTypeFilter').value, startStr = document.getElementById('pendingStart').value, endStr = document.getElementById('pendingEnd').value, searchType = document.querySelector('input[name="pendingSearchType"]:checked').value, q = document.getElementById('pendingSearchInput').value.toLowerCase().trim(), start = startStr ? new Date(startStr) : null, end = endStr ? new Date(endStr) : null;
+      if(start) start.setHours(0,0,0,0); if(end) end.setHours(23,59,59,999);
+      pendingFilteredData = [];
+      for(var i=0; i<pendingAllData.length; i++) {
+          if(i === 0) { pendingFilteredData.push(pendingAllData[i]); continue; } 
+          var r = pendingAllData[i];
+          if (filterCm !== "" && r[0] !== filterCm) continue; if (filterProj !== "" && r[1] !== filterProj) continue;
+          if (filterStatus !== "" && r[12] !== filterStatus) continue; if (filterOper !== "" && r[14] !== filterOper) continue;
+          if (filterRepairType !== "" && r[23] !== filterRepairType) continue; 
+          var fDate = null; if(r[6]) { var cleanStr = String(r[6]).split(' ')[0].replace(/-/g, '/'); var parsedDate = new Date(cleanStr); if(!isNaN(parsedDate.getTime())) fDate = parsedDate; }
+          if((start || end) && !fDate) continue;
+          if(start && fDate < start) continue; if(end && fDate > end) continue;
+          var isMatch = true;
+          if(q !== "") {
+              isMatch = false;
+              if (searchType === 'sn' && String(r[4] || "").toLowerCase().indexOf(q) !== -1) isMatch = true;
+              else if (searchType === 'project' && String(r[1] || "").toLowerCase().indexOf(q) !== -1) isMatch = true;
+              else if (searchType === 'message' && String(r[8] || "").toLowerCase().indexOf(q) !== -1) isMatch = true;
+              else if (searchType === 'failCode') { var fcStr = String(r[7] || "").toLowerCase(), qParts = q.split(','); for(var j=0; j<qParts.length; j++) { if(qParts[j].trim() !== "" && fcStr.indexOf(qParts[j].trim()) !== -1) { isMatch = true; break; } } }
+              else if (searchType === 'defectCode') { var dcStr = String(r[18] || "").toLowerCase(), qParts = q.split(','); for(var j=0; j<qParts.length; j++) { if(qParts[j].trim() !== "" && dcStr.indexOf(qParts[j].trim()) !== -1) { isMatch = true; break; } } }
+          }
+          if(isMatch) pendingFilteredData.push(r);
+      }
+      if(pendingFilteredData.length > 0 && pendingFilteredData[0][0] === "OEM") pendingFilteredData.shift(); 
+      pendingPage = 1; renderPendingSummary(); renderPendingTable();
+    }
+
+function renderHtmlCell(text) { 
+  if (!text) return ''; 
+  var safeText = String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); 
+  return safeText.replace(/\n/g, '<br>'); 
+}
+
+    function renderPendingTable() {
+      document.getElementById('pendingMsg').innerText = ""; document.getElementById('pendingTable').style.display = 'table';
+      var tb = document.getElementById('pendingTbody'); 
+      if (pendingFilteredData.length === 0) { tb.innerHTML = '<tr><td colspan="15" style="text-align:center; color:red; padding: 20px;">No open tickets (Không có phiếu chưa đóng)</td></tr>'; document.getElementById('pendingPagination').style.display = 'none'; return; }
+      var totalPages = Math.ceil(pendingFilteredData.length / rowsPerPage) || 1, startIdx = (pendingPage - 1) * rowsPerPage, endIdx = Math.min(startIdx + rowsPerPage, pendingFilteredData.length);
+      var htmlStr = ""; var todayObj = new Date(); todayObj.setHours(0,0,0,0);
+      for (var i = startIdx; i < endIdx; i++) {
+        var r = pendingFilteredData[i], rowStr = encodeURIComponent(JSON.stringify(r)).replace(/'/g, "%27"), fDate = r[6] ? r[6].split(' ')[0] : '';
+        var dynamicRepairDay = r[19] || ''; if (fDate) { var fDateObj = new Date(fDate.replace(/-/g, '/')); fDateObj.setHours(0,0,0,0); if (!isNaN(fDateObj.getTime())) { dynamicRepairDay = Math.floor((todayObj.getTime() - fDateObj.getTime()) / (1000 * 60 * 60 * 24)); if (dynamicRepairDay < 0) dynamicRepairDay = 0; } }
+        var failCodeHtml = '<div class="scroll-cell" style="max-width: 200px;">' + escHtml(r[7]) + '</div>', logHtml = '<div class="scroll-cell">' + renderHtmlCell(r[8]) + '</div>', actionHtml = '<div class="scroll-cell">' + renderHtmlCell(r[9]) + '</div>', urls = (r[22] || '').match(/https?:\/\/[^\s,]+/g) || [], attachHtml = urls.length > 0 ? urls.map((u, idx) => '<a href="'+escHtml(u)+'" target="_blank" class="attach-link" style="margin-bottom:4px; display:inline-block;">📎 '+(urls.length>1?'File '+(idx+1):'Open')+'</a>').join('<br>') : '<span style="color:#aaa;">-</span>';
+        var sheetLabel = (r[25] && r[25] === "Master Report") ? '<br><span style="font-size:10px; color:#1976d2;">[Master]</span>' : '', editBtnHtml = isUserEditor ? '<button class="btn-edit" onclick="loadToEdit(\'' + rowStr + '\', \'page-pending\')">✏️ Edit</button>' : '';
+        htmlStr += '<tr><td>' + editBtnHtml + sheetLabel + '</td><td>' + escHtml(r[4]) + '</td><td>' + escHtml(r[0]) + '</td><td>' + escHtml(r[1]) + '</td><td>' + escHtml(r[2]) + '</td><td>' + escHtml(r[3]) + '</td><td>' + escHtml(r[5]) + '</td><td>' + escHtml(fDate) + '</td><td>' + failCodeHtml + '</td><td>' + logHtml + '</td><td>' + actionHtml + '</td><td style="color:red; font-weight:bold;">' + escHtml(r[12]) + '</td><td>' + escHtml(r[14]) + '</td><td style="font-weight:bold; color:#d32f2f;">' + dynamicRepairDay + '</td><td>' + attachHtml + '</td></tr>';
+      }
+      tb.innerHTML = htmlStr; document.getElementById('pendingPageInfo').innerText = "Page " + pendingPage + " / " + totalPages + "";
+      document.getElementById('pendingPagination').style.display = (pendingFilteredData.length > rowsPerPage) ? "flex" : "none"; document.getElementById('btnPendingPrev').disabled = (pendingPage === 1); document.getElementById('btnPendingNext').disabled = (pendingPage === totalPages);
+    }
+
+    function prevPendingPage() { if (pendingPage > 1) { pendingPage--; renderPendingTable(); } }
+    function nextPendingPage() { var tp = Math.ceil(pendingFilteredData.length / rowsPerPage); if (pendingPage < tp) { pendingPage++; renderPendingTable(); } }
+
+    function exportPendingXLSX() {
+      if (pendingFilteredData.length === 0) { alert("⚠️ Nothing to export. (Không có dữ liệu để xuất.)"); return; }
+      var ws_data = [['SN (Số sê-ri)', 'OEM (Nhà máy)', 'Project Name (Tên model)', 'Build (Bản build)', 'SKU NO. (Mã SKU)', 'Station (Trạm)', 'Fail Date (Ngày lỗi)', 'Fail Code (Mã lỗi)', 'Failure Log (Log lỗi)', 'Action (Cách xử lý)', 'Status (Trạng thái)', 'Operator (Người phụ trách)', 'Repair Day (Số ngày sửa)', 'Attachment Link (Link tệp đính kèm)', 'Repair Type (Loại sửa chữa)']];
+      var todayObj = new Date(); todayObj.setHours(0,0,0,0);
+      pendingFilteredData.forEach(r => { var fDate = r[6] ? r[6].split(' ')[0] : ''; var dynamicRepairDay = r[19] || ''; if (fDate) { var fDateObj = new Date(fDate.replace(/-/g, '/')); fDateObj.setHours(0,0,0,0); if (!isNaN(fDateObj.getTime())) { dynamicRepairDay = Math.floor((todayObj.getTime() - fDateObj.getTime()) / (1000 * 60 * 60 * 24)); if (dynamicRepairDay < 0) dynamicRepairDay = 0; } } ws_data.push([r[4], r[0], r[1], r[2] || '', r[3] || '', r[5], fDate, r[7], String(r[8]||''), String(r[9]||''), r[12], r[14], dynamicRepairDay, r[22]||'', r[23]||'']); });
+      var ws = XLSX.utils.aoa_to_sheet(ws_data), wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Open Tickets (Chưa đóng)"); XLSX.writeFile(wb, "Open_Tickets_Phieu_chua_dong.xlsx");
+    }
+
+function runSearch(keepPage) {  
+      var q = document.getElementById('searchInput').value, type = document.querySelector('input[name="searchType"]:checked').value, start = document.getElementById('searchStart').value, end = document.getElementById('searchEnd').value, cmFilter = document.getElementById('searchCmFilter').value, projFilter = document.getElementById('searchProjectFilter').value, statusFilter = document.getElementById('searchStatusFilter').value, repairTypeFilter = document.getElementById('searchRepairTypeFilter').value;
+      document.getElementById('searchTable').style.display = 'none'; document.getElementById('searchPagination').style.display = 'none'; document.getElementById('searchMsg').innerText = "Searching... (Đang tìm...)";
+      google.script.run.withFailureHandler(err => { document.getElementById('searchMsg').innerHTML = "<span style='color:red;'>Error (Lỗi): " + err.message + "</span>"; }).withSuccessHandler(data => { 
+        if(data.length === 0) { document.getElementById('searchMsg').innerHTML = "<span style='color:red;'>No matching records (Không tìm thấy phiếu phù hợp)</span>"; return; } 
+        document.getElementById('searchMsg').innerText = "Records found (Số phiếu tìm thấy): " + data.length + ""; 
+        searchData = data; 
+        
+        
+        if (keepPage !== true) {
+          searchPage = 1; 
+        } else {
+          var totalPages = Math.ceil(searchData.length / rowsPerPage) || 1;
+          if (searchPage > totalPages) searchPage = totalPages;
+        }
+        
+        renderSearchTable(); 
+      }).searchRecords(q, type, start, end, cmFilter, projFilter, statusFilter, repairTypeFilter);
+    }
+
+    function renderSearchTable() {
+      document.getElementById('searchTable').style.display = 'table'; var tb = document.getElementById('searchTbody'); tb.innerHTML = '';
+      var totalPages = Math.ceil(searchData.length / rowsPerPage) || 1, startIdx = (searchPage - 1) * rowsPerPage, endIdx = Math.min(startIdx + rowsPerPage, searchData.length);
+      for (var i = startIdx; i < endIdx; i++) {
+        var r = searchData[i], tr = document.createElement('tr'), rowStr = encodeURIComponent(JSON.stringify(r)).replace(/'/g, "%27"), failCodeHtml = '<div class="scroll-cell" style="max-width: 200px;">' + escHtml(r[7]) + '</div>', logHtml = '<div class="scroll-cell">' + renderHtmlCell(r[8]) + '</div>', actionHtml = '<div class="scroll-cell">' + renderHtmlCell(r[9]) + '</div>', rootHtml = '<div class="scroll-cell" style="max-width: 150px;">' + escHtml(r[10]) + '</div>', remarkHtml = '<div class="scroll-cell">' + escHtml(r[17]) + '</div>', locHtml = '<div class="scroll-cell" style="max-width: 100px;">' + escHtml(r[16]) + '</div>', defectHtml = '<div class="scroll-cell" style="max-width: 80px;">' + escHtml(r[18]) + '</div>', sheetLabel = (r[25] && r[25] === "Master Report") ? '<span style="font-size:10px; color:#1976d2;">[Master]</span><br>' : '', editorHtml = sheetLabel + '<span style="font-size:11px; color:#888;">' + escHtml(r[21]) + '</span>', urls = (r[22] || '').match(/https?:\/\/[^\s,]+/g) || [], attachHtml = urls.length > 0 ? urls.map((u, idx) => '<a href="'+escHtml(u)+'" target="_blank" class="attach-link" style="margin-bottom:4px; display:inline-block;">📎 '+(urls.length>1?'File '+(idx+1):'Open')+'</a>').join('<br>') : '<span style="color:#aaa;">-</span>', editBtnHtml = isUserEditor ? '<button class="btn-edit" onclick="loadToEdit(\''+rowStr+'\', \'page-search\')">✏️ Edit</button>' : '';
+        tr.innerHTML = '<td>' + editBtnHtml + '</td><td>'+escHtml(r[4])+'</td><td>'+escHtml(r[0])+'</td><td>'+escHtml(r[1])+'</td><td>'+escHtml(r[2])+'</td><td>'+escHtml(r[3])+'</td><td>'+escHtml(r[5])+'</td><td>'+escHtml((r[6]||'').split(' ')[0])+'</td><td>'+failCodeHtml+'</td><td>'+logHtml+'</td><td>'+actionHtml+'</td><td>'+rootHtml+'</td><td>'+escHtml(r[11])+'</td><td style="font-weight:bold;">'+escHtml(r[12])+'</td><td>'+escHtml((r[13]||'').split(' ')[0])+'</td><td>'+escHtml(r[14])+'</td><td>'+escHtml(r[15])+'</td><td>'+locHtml+'</td><td>'+remarkHtml+'</td><td>'+defectHtml+'</td><td>'+attachHtml+'</td><td>'+editorHtml+'</td>';
+        tb.appendChild(tr);
+      }
+document.getElementById('searchPageInfo').innerText = "Page " + searchPage + " / " + totalPages + "";
+      document.getElementById('searchPagination').style.display = (searchData.length > rowsPerPage) ? "flex" : "none"; document.getElementById('btnSearchPrev').disabled = (searchPage === 1); document.getElementById('btnSearchNext').disabled = (searchPage === totalPages);
+      
+      
+      var jumpInput = document.getElementById('searchJumpPage');
+      if (jumpInput) { jumpInput.value = searchPage; jumpInput.max = totalPages; }
+    }
+
+    function prevSearchPage() { if (searchPage > 1) { searchPage--; renderSearchTable(); } }
+    function nextSearchPage() { var tp = Math.ceil(searchData.length / rowsPerPage); if (searchPage < tp) { searchPage++; renderSearchTable(); } }
+ 
+    function jumpToSearchPage() {
+      var input = document.getElementById('searchJumpPage');
+      if (!input) return;
+      var targetPage = parseInt(input.value, 10);
+      var totalPages = Math.ceil(searchData.length / rowsPerPage) || 1;
+      
+      
+      if (isNaN(targetPage) || targetPage < 1 || targetPage > totalPages) {
+        alert("⚠️ Enter a valid page (Nhập số trang hợp lệ): 1 - " + totalPages + "");
+        input.value = searchPage; 
+        return;
+      }
+      
+      searchPage = targetPage; 
+      renderSearchTable();     
+    }
+    
+    function exportSearchXLSX() {
+      if (searchData.length === 0) { alert("⚠️ No search results to export. (Không có kết quả để xuất.)"); return; }
+      var ws_data = [['SN (Số sê-ri)', 'OEM (Nhà máy)', 'Project Name (Tên model)', 'Build (Bản build)', 'SKU NO. (Mã SKU)', 'Failure Station (Trạm lỗi)', 'Failure Date (Ngày lỗi)', 'Test Failure Code (Mã lỗi kiểm thử)', 'Failure Log (Log lỗi)', 'Action (Cách xử lý)', 'Root Cause (Nguyên nhân gốc)', 'Responsibility (Trách nhiệm)', 'Status (Trạng thái)', 'Finished Date (Ngày xong)', 'Operator (Người phụ trách)', 'Category (Nhóm linh kiện)', 'Location (Vị trí lỗi)', 'Remark (Ghi chú)', 'Defect Code (Mã khuyết tật)', 'Repair Day (Số ngày sửa)', 'Attachment Link (Link tệp đính kèm)', 'Repair Type (Loại sửa chữa)', 'Last Editor (Người sửa cuối)']];
+      searchData.forEach(r => { ws_data.push([r[4], r[0], r[1], r[2], r[3], r[5], r[6]?r[6].split(' ')[0]:'', r[7], String(r[8]||''), String(r[9]||''), r[10], r[11], r[12], r[13]?r[13].split(' ')[0]:'', r[14], r[15], r[16], r[17], r[18], r[19], r[22]||'', r[23]||'', r[21]]); });
+      var ws = XLSX.utils.aoa_to_sheet(ws_data), wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Search Results (Kết quả tìm)"); XLSX.writeFile(wb, "Search_Results_Ket_qua_tim_kiem.xlsx");
+    }
+</script>

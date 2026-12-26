@@ -1,0 +1,351 @@
+  <div id="page-guide" class="page">
+    <div class="container" style="max-width: 95%;">
+      <div class="section-title">📖 Repair Guide (Hướng dẫn sửa chữa)</div>
+
+      
+      <div id="guideImportWrap" style="display:none; margin-bottom: 15px;">
+        <button type="button" class="btn-mini green" id="btnToggleGuideForm" style="font-size:14px; padding:8px 18px;" onclick="toggleGuideForm()">➕ Add Guide Article</button>
+        <div id="guideFormPanel" class="mgr-panel" style="display:none; margin-top: 12px;">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="required">Category</label>
+              <select id="gf_category" onchange="onGuideCategoryChange()">
+                <option value="">-- Select --</option>
+                <option value="Troubleshooting">Troubleshooting</option>
+                <option value="Repair Knowledge">Repair Knowledge</option>
+                <option value="Test Commands">Test Commands</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="required">Title</label>
+              <input type="text" id="gf_title" placeholder="e.g. Memory test Fail">
+            </div>
+            <div class="form-group full-width" id="gf_codeBox" style="display:none;">
+              <label class="required">Test Error Code (multiple)</label>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <input type="text" id="gf_codeFilter" placeholder="🔎 Filter the list (code / flow / description / CMD)..." style="flex:1; min-width:220px;" oninput="renderGuideCodeSelect()">
+                <select id="gf_codeSelect" style="flex:2; min-width:320px;" onchange="onGuideCodeSelect()"><option value="">▼ Loading...</option></select>
+                <button type="button" class="btn-mini gray" onclick="reloadGuideCodeList()">🔄 Reload List</button>
+              </div>
+              <div id="gf_codeCount" class="hint-text"></div>
+              <div id="gf_codeChips" class="chip-wrap"></div>
+              <div class="hint-text">The list comes from the ErrorCode_Test sheet. When a technician picks one of these codes on a ticket, the form suggests this article. (Danh sách lấy từ sheet ErrorCode_Test. Khi kỹ thuật viên chọn một trong các mã này trên phiếu, form sẽ gợi ý bài này.)</div>
+            </div>
+            <div class="form-group full-width">
+              <label class="required">Content</label>
+              <textarea id="gf_content" class="textarea-large" style="min-height:200px !important;" placeholder="Enter repair steps or notes..."></textarea>
+              <div class="hint-text">💡 Press Ctrl+V here to paste a screenshot; [Img N] marks its place. Or choose files below and press Insert. Images not referenced go to the end. (Bấm Ctrl+V để dán ảnh chụp màn hình, [Img N] đánh dấu vị trí ảnh. Hoặc chọn file bên dưới rồi bấm Insert. Ảnh không được nhắc tới sẽ nằm cuối bài.)</div>
+            </div>
+            <div class="form-group full-width">
+              <label>🖼️ Images (max 10, compressed on upload)</label>
+              <input type="file" id="gf_images" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp" multiple style="padding:5px;" onchange="onGuideImagesChosen(this)">
+              <div id="gf_imgList" class="img-thumb-wrap"></div>
+            </div>
+          </div>
+          <div class="button-area" style="margin-top:15px;">
+            <button type="button" class="btn" id="gf_submit" onclick="submitGuide()">📤 Submit Article</button>
+            <button type="button" class="btn-mini gray" style="margin-left:10px;" onclick="resetGuideForm()">Clear</button>
+            <div id="gf_msg" class="msg-pre" style="margin-top:10px; font-weight:bold;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar-box">
+        <label style="font-weight:bold;">Category:</label>
+        <select id="guideCatFilter" onchange="renderRepairGuide()" style="padding:8px; border:1px solid #ccc; border-radius:4px;"><option value="">-- All --</option></select>
+        <label style="font-weight:bold;">Search guides:</label>
+        <input type="text" id="guideSearchInput" placeholder="Filter by title, content or Test Error Code..." style="padding:8px; width:400px; border:1px solid #ccc; border-radius:4px;" onkeyup="renderRepairGuide()">
+        <button class="btn" style="padding: 5px 15px; margin-left:15px; background-color:#ff9800;" onclick="forceReloadGuide()">🔄 Reload</button>
+      </div>
+      <div id="guideMsg" style="text-align:center; color:blue; font-weight:bold; margin-bottom: 15px;"></div>
+      <div id="guideListContainer"></div>
+    </div>
+  </div>
+
+<script>
+    var rawGuideData = []; 
+    var guideHintMap = {};            
+    var guideSelectedCodes = [];      
+    var guideImages = [];             
+    
+
+    var GUIDE_HINT_FIELDS = ['f_testFailureCode', 'r_testFailureCode', 'e_testFailureCode', 'er_testFailureCode'];   
+
+    function loadGuideHintMap() {
+      google.script.run.withSuccessHandler(function(m) { guideHintMap = m || {}; refreshAllGuideHints(); })
+        .withFailureHandler(function(err) { console.log("Error loading guide hints: " + (err && err.message)); }).getGuideHintMap();
+    }
+
+    function initGuideHints() {
+      GUIDE_HINT_FIELDS.forEach(function(id) {
+        var input = $id(id); if (!input || $id('hint_' + id)) return;
+        var box = document.createElement('div'); box.id = 'hint_' + id; box.className = 'guide-hint'; box.style.display = 'none';
+        box.addEventListener('click', function(e) { var t = e.target && e.target.getAttribute ? e.target.getAttribute('data-title') : null; if (t) openGuideByTitle(t); });
+        input.parentNode.appendChild(box);
+        ['input', 'change'].forEach(function(evt) { input.addEventListener(evt, function() { updateGuideHint(id); }); });
+      });
+    }
+
+    function updateGuideHint(id) {
+      var input = $id(id), box = $id('hint_' + id); if (!input || !box) return;
+      var titles = [];
+      extractTestCodesFront(input.value).forEach(function(code) {
+        (guideHintMap[code] || []).forEach(function(t) { if (titles.indexOf(t) === -1) titles.push(t); });
+      });
+      if (titles.length === 0) { box.style.display = 'none'; box.innerHTML = ''; return; }
+      box.innerHTML = '💡 Follow the repair guide (Làm theo hướng dẫn sửa chữa): ' + titles.map(function(t) { return '【<a data-title="' + escHtml(t) + '">' + escHtml(t) + '</a>】'; }).join(', ') + '';
+      box.style.display = 'block';
+    }
+
+    function refreshAllGuideHints() { GUIDE_HINT_FIELDS.forEach(updateGuideHint); }
+
+    function openGuideByTitle(title) {
+      var s = $id('guideSearchInput'); if (s) s.value = title;
+      var cf = $id('guideCatFilter'); if (cf) cf.value = '';
+      switchPage('page-guide', $id('nav-guide'));
+      loadRepairGuide(); renderRepairGuide();
+      window.scrollTo(0, 0);
+    }
+
+    
+
+    function forceReloadGuide() { rawGuideData = []; loadRepairGuide(); }
+    function loadRepairGuide() {
+      if (rawGuideData.length > 1) { renderRepairGuide(); return; }
+      var msg = $id('guideMsg'); if (msg) msg.innerText = "Loading guides... (Đang tải hướng dẫn...)";
+      google.script.run.withSuccessHandler(function(data) {
+        if (msg) msg.innerText = "";
+        rawGuideData = data || [];
+        buildGuideCategoryFilter();
+        renderRepairGuide();
+      }).withFailureHandler(function(err) { if (msg) msg.innerText = "❌ Load failed. Reload the page. (Tải thất bại. Hãy tải lại trang.)"; }).getRepairGuideData();
+    }
+
+    function buildGuideCategoryFilter() {
+      var sel = $id('guideCatFilter'); if (!sel) return;
+      var cur = sel.value, cats = ['Troubleshooting', 'Repair Knowledge', 'Test Commands'];
+      for (var i = 1; i < rawGuideData.length; i++) {
+        var c = htmlToText(rawGuideData[i][0]);
+        if (c && cats.indexOf(c) === -1) cats.push(c);   
+      }
+      sel.innerHTML = '<option value="">-- All --</option>' + cats.map(function(c) { return '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>'; }).join('');
+      sel.value = cur;
+    }
+
+    function renderRepairGuide() {
+      var container = $id('guideListContainer'); if (!container) return;
+      var q = $id('guideSearchInput').value.toLowerCase().trim();
+      var catSel = $id('guideCatFilter'), catFilter = catSel ? catSel.value : '';
+      container.innerHTML = '';
+      if (rawGuideData.length <= 1) { container.innerHTML = '<p style="text-align:center; color:red; padding:40px;">⚠️ No guide articles yet. (Chưa có bài hướng dẫn nào.)</p>'; return; }
+      var matchCount = 0;
+      for (var i = 1; i < rawGuideData.length; i++) {
+        var r = rawGuideData[i], category = r[0] || "Uncategorized", issue = r[1] || "", suggestion = r[2] || "", remark = r[3] || "";
+        var codesTxt = r[4] || "", creator = r[5] || "", created = r[6] || "";
+        var plainCat = htmlToText(category);
+        if (catFilter && plainCat !== catFilter) continue;
+        if (q !== "") {
+          var hay = (String(category) + ' ' + issue + ' ' + suggestion + ' ' + remark + ' ' + codesTxt).toLowerCase();
+          if (hay.indexOf(q) === -1 && hay.indexOf(q.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')) === -1) continue;
+        }
+        matchCount++;
+        var catClass = (plainCat === 'Troubleshooting') ? 'cat-fault' : (plainCat === 'Repair Knowledge') ? 'cat-knowledge' : (plainCat === 'Test Commands') ? 'cat-cmd' : '';
+        var chips = extractCodesFront(htmlToText(codesTxt)).map(function(c) { return '<span class="guide-code-chip">' + escHtml(c) + '</span>'; }).join('');
+        var card = document.createElement('div'); card.className = 'guide-card';
+        var htmlStr = '<div class="guide-head"><span class="guide-category ' + catClass + '">' + category + '</span>' + chips + '</div>' +
+                      '<div class="guide-title">' + issue + '</div>' +
+                      '<div class="guide-suggestion">' + suggestion + '</div>';
+        if (remark) htmlStr += '<div class="guide-remark">💡 Remark: ' + remark + '</div>';
+        if (creator || created) htmlStr += '<div class="guide-meta">Created by: ' + creator + (created ? ' ・ ' + created : '') + '</div>';
+        card.innerHTML = htmlStr; container.appendChild(card);
+      }
+      if (matchCount === 0) container.innerHTML = '<p style="text-align:center; color:red; padding:40px;">No matching guide. (Không có bài phù hợp.)</p>';
+    }
+
+    
+
+    function initGuideForm() {
+      var ta = $id('gf_content');
+      if (ta) ta.addEventListener('paste', function(e) {
+        var items = (e.clipboardData && e.clipboardData.items) || [], files = [];
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].kind === 'file' && items[i].type.indexOf('image/') === 0) { var f = items[i].getAsFile(); if (f) files.push(f); }
+        }
+        if (files.length === 0) return;      
+        e.preventDefault();
+        files.forEach(function(f) { addGuideImageFile(f, true); });
+      });
+    }
+
+    function toggleGuideForm() {
+      var p = $id('guideFormPanel'), b = $id('btnToggleGuideForm'), willOpen = (p.style.display === 'none');
+      p.style.display = willOpen ? 'block' : 'none';
+      b.innerText = willOpen ? '✖ Close Form' : '➕ Add Guide Article';
+      if (willOpen) { loadErrorData(function() { renderGuideCodeSelect(); renderGuideChips(); }, true); }   
+    }
+
+    function onGuideCategoryChange() {
+      var isFault = ($id('gf_category').value === 'Troubleshooting');
+      $id('gf_codeBox').style.display = isFault ? 'flex' : 'none';
+      if (!isFault) { guideSelectedCodes = []; renderGuideChips(); } else { renderGuideCodeSelect(); }
+    }
+
+    function guideLabelByCode(code) {
+      for (var i = 0; i < rawErrorData.test.length; i++) { if (String(rawErrorData.test[i][0]).toUpperCase() === code) return rawErrorData.test[i][7]; }
+      return '';
+    }
+
+     
+    function renderGuideCodeSelect() {
+      var sel = $id('gf_codeSelect'), cnt = $id('gf_codeCount'); if (!sel) return;
+      var q = ($id('gf_codeFilter').value || '').toLowerCase().trim();
+      var total = rawErrorData.test.length;
+      var rows = rawErrorData.test.filter(function(r) {
+        if (guideSelectedCodes.indexOf(String(r[0]).toUpperCase()) !== -1) return false;
+        if (q === '') return true;
+        return (r[0] + ' ' + r[2] + ' ' + r[3] + ' ' + r[4] + ' ' + r[8] + ' ' + r[6] + ' ' + r[9]).toLowerCase().indexOf(q) !== -1;
+      });
+      var groups = {}, order = [];
+      rows.forEach(function(r) { var key = r[2] + ' ' + r[3]; if (!groups[key]) { groups[key] = []; order.push(key); } groups[key].push(r); });
+      order.sort();
+      var head = (total === 0) ? '▼ ErrorCode_Test is empty' : (rows.length === 0 ? '▼ No matching Test Error Code' : '▼ Select a Test Error Code (' + rows.length + ' available)');
+      var html = '<option value="">' + head + '</option>';
+      order.forEach(function(key) {
+        html += '<optgroup label="' + escHtml(key) + '">' + groups[key].map(function(r) {
+          return '<option value="' + escHtml(r[0]) + '">' + escHtml(r[7] + (r[8] ? '　／　' + r[8] : '')) + '</option>';
+        }).join('') + '</optgroup>';
+      });
+      sel.innerHTML = html; sel.value = '';
+      if (cnt) {
+        cnt.style.color = (total === 0) ? '#c62828' : '#6c757d';
+        cnt.innerText = (total === 0) ? '⚠️ There are no Test Error Codes. Ask a Superuser to add them. (Chưa có Test Error Code nào. Nhờ Superuser tạo.)' : ('ErrorCode_Test (tổng số mã): ' + total + ' Test Error Codes' + (q ? ', matching (khớp bộ lọc): ' + rows.length + ' ' : '') + '. Pick one or more. (Có thể chọn nhiều mã.)');
+      }
+    }
+
+    function onGuideCodeSelect() {
+      var sel = $id('gf_codeSelect'), code = String(sel.value || '').toUpperCase();
+      if (!code) return;
+      if (!guideLabelByCode(code)) { $id('gf_msg').style.color = 'red'; $id('gf_msg').innerText = '⚠️ This code is no longer in the list. Press Reload List. (Mã không còn trong danh sách. Bấm Reload List.)'; return; }
+      $id('gf_msg').innerText = '';
+      if (guideSelectedCodes.indexOf(code) === -1) guideSelectedCodes.push(code);
+      renderGuideChips(); renderGuideCodeSelect();
+    }
+
+    function reloadGuideCodeList() {
+      var cnt = $id('gf_codeCount'); if (cnt) { cnt.style.color = '#1976d2'; cnt.innerText = 'Reloading ErrorCode_Test... (Đang tải lại...)'; }
+      loadErrorData(function() {
+        guideSelectedCodes = guideSelectedCodes.filter(function(c) { return !!guideLabelByCode(c); });   
+        renderGuideChips(); renderGuideCodeSelect();
+      }, true);
+    }
+
+    function removeGuideCode(i) { guideSelectedCodes.splice(i, 1); renderGuideChips(); renderGuideCodeSelect(); }
+    function renderGuideChips() {
+      var box = $id('gf_codeChips'); if (!box) return;
+      box.innerHTML = guideSelectedCodes.map(function(c, i) {
+        return '<span class="chip">' + escHtml(guideLabelByCode(c) || c) + '<span class="chip-x" onclick="removeGuideCode(' + i + ')">✕</span></span>';
+      }).join('');
+    }
+
+     
+    function guideReadImage(file) {
+      return new Promise(function(resolve, reject) {
+        if (!file.type || file.type.indexOf('image/') !== 0 || file.type === 'image/svg+xml') { reject(new Error('Unsupported image format (Định dạng ảnh không hỗ trợ)')); return; }
+        var reader = new FileReader();
+        reader.onerror = function() { reject(new Error('Cannot read the file (Không đọc được file)')); };
+        reader.onload = function(e) {
+          var src = e.target.result;
+          if (file.type === 'image/gif') {   
+            if (file.size > 5 * 1024 * 1024) { reject(new Error('GIF files must be under 5MB (GIF không quá 5MB)')); return; }
+            resolve({ name: file.name || 'image.gif', mimeType: 'image/gif', data: src.split(',')[1], dataUrl: src }); return;
+          }
+          var img = new Image();
+          img.onerror = function() { reject(new Error('Cannot decode the image (Không giải mã được ảnh)')); };
+          img.onload = function() {
+            var max = 1600, w = img.width, h = img.height;
+            if (w > max || h > max) { var s = Math.min(max / w, max / h); w = Math.round(w * s); h = Math.round(h * s); }
+            var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+            var ctx = cv.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+            var url = cv.toDataURL('image/jpeg', 0.85);
+            var base = String(file.name || 'image').replace(/\.[^.]+$/, '') || 'image';
+            resolve({ name: base + '.jpg', mimeType: 'image/jpeg', data: url.split(',')[1], dataUrl: url });
+          };
+          img.src = src;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function addGuideImageFile(file, insertToken) {
+      if (guideImages.length >= 10) { alert('⚠️ At most 10 images per article. (Tối đa 10 ảnh mỗi bài.)'); return; }
+      guideReadImage(file).then(function(img) {
+        if (guideImages.length >= 10) return;
+        guideImages.push(img); renderGuideImages();
+        if (insertToken) insertGuideToken(guideImages.length);
+      }).catch(function(err) { alert('⚠️ Image error (Lỗi xử lý ảnh): ' + err.message); });
+    }
+
+    function onGuideImagesChosen(input) {
+      var files = input.files || [];
+      for (var i = 0; i < files.length; i++) addGuideImageFile(files[i], false);
+      input.value = '';
+    }
+
+    function renderGuideImages() {
+      var box = $id('gf_imgList'); if (!box) return;
+      box.innerHTML = guideImages.map(function(img, i) {
+        return '<div class="img-thumb"><img src="' + img.dataUrl + '"><div style="margin-top:4px; font-weight:bold;">Img ' + (i + 1) + '</div>' +
+               '<div class="thumb-actions"><button type="button" onclick="insertGuideToken(' + (i + 1) + ')">Insert</button><button type="button" class="del" onclick="removeGuideImage(' + i + ')">Delete</button></div></div>';
+      }).join('');
+    }
+
+    function insertGuideToken(n) {
+      var ta = $id('gf_content'), token = '[Img ' + n + ']';
+      var s = (ta.selectionStart == null) ? ta.value.length : ta.selectionStart, e = (ta.selectionEnd == null) ? s : ta.selectionEnd;
+      ta.value = ta.value.slice(0, s) + token + ta.value.slice(e);
+      var pos = s + token.length; ta.focus(); ta.setSelectionRange(pos, pos);
+    }
+
+    function removeGuideImage(idx) {
+      guideImages.splice(idx, 1);
+      var removedNo = idx + 1, ta = $id('gf_content');
+      ta.value = ta.value.replace(/\[Img (\d+)\]/g, function(m, n) { n = parseInt(n, 10); return n === removedNo ? '' : (n > removedNo ? '[Img ' + (n - 1) + ']' : m); });
+      renderGuideImages();
+    }
+
+    function resetGuideForm() {
+      $id('gf_category').value = ''; $id('gf_title').value = ''; $id('gf_content').value = ''; $id('gf_codeFilter').value = '';
+      guideSelectedCodes = []; guideImages = []; renderGuideChips(); renderGuideImages(); onGuideCategoryChange();
+      var msg = $id('gf_msg'); if (msg) msg.innerText = '';
+    }
+
+    function submitGuide() {
+      var msg = $id('gf_msg'), btn = $id('gf_submit');
+      if (!isUserEditor) { alert('❌ Editor sign-in required. (Cần đăng nhập tài khoản Editor.)'); return; }
+      var category = $id('gf_category').value, title = $id('gf_title').value.trim(), content = $id('gf_content').value.trim();
+      if (!category) { alert('⚠️ Select a category. (Vui lòng chọn loại.)'); return; }
+      if (!title) { alert('⚠️ Enter a title. (Vui lòng nhập tiêu đề.)'); $id('gf_title').focus(); return; }
+      if (!content && guideImages.length === 0) { alert('⚠️ Enter content or add an image. (Vui lòng nhập nội dung hoặc thêm ảnh.)'); $id('gf_content').focus(); return; }
+      if (category === 'Troubleshooting' && guideSelectedCodes.length === 0) { alert('⚠️ Troubleshooting articles need at least one Test Error Code. (Bài xử lý sự cố cần ít nhất một Test Error Code.)'); $id('gf_codeSelect').focus(); return; }
+      var totalChars = 0; guideImages.forEach(function(i) { totalChars += i.data.length; });
+      if (totalChars > 15 * 1024 * 1024) { alert('⚠️ Images are too large in total. Remove some. (Tổng dung lượng ảnh quá lớn. Hãy bớt ảnh.)'); return; }
+
+      var orig = btn.innerText; btn.disabled = true; btn.innerText = '⏳ Submitting...'; msg.style.color = 'blue'; msg.innerText = 'Uploading, do not close the page... (Đang tải lên, không đóng trang...)';
+      function done() { btn.disabled = false; btn.innerText = orig; }
+      var payload = {
+        category: category, title: title, content: content,
+        errorCodes: (category === 'Troubleshooting') ? guideSelectedCodes.slice() : [],
+        images: guideImages.map(function(i) { return { name: i.name, mimeType: i.mimeType, data: i.data }; }),
+        userEmail: currentAuthEmail, userPin: currentAuthPin
+      };
+      google.script.run.withFailureHandler(function(err) { done(); msg.style.color = 'red'; msg.innerText = '❌ Error (Lỗi): ' + err.message; })
+        .withSuccessHandler(function(res) {
+          done();
+          if (!res || !res.ok) { msg.style.color = 'red'; msg.innerText = (res && res.message) || 'Submit failed (Gửi thất bại)'; return; }
+          var okMsg = res.message;
+          resetGuideForm();
+          msg.style.color = 'green'; msg.innerText = okMsg;
+          forceReloadGuide(); loadGuideHintMap();
+        }).saveRepairGuide(payload);
+    }
+</script>

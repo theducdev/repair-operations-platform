@@ -1,0 +1,344 @@
+  <div id="page-main" class="page">
+    <div class="container">
+      <div class="toolbar-box" style="justify-content: flex-start; background: #e3f2fd; border-left: 5px solid #1976d2; margin-bottom: 20px;">
+        <label style="font-weight:bold; font-size:16px; margin-right: 15px; color:#0d47a1;">Repair Type:</label>
+        <label style="margin-right:15px; cursor:pointer; font-size:15px;"> <input type="radio" name="f_repairType" value="machine" onclick="toggleRepairType('f')" checked> Machine Repair </label>
+        <label style="cursor:pointer; font-size:15px;"> <input type="radio" name="f_repairType" value="board" onclick="toggleRepairType('f')"> Board Repair </label>
+      </div>
+      <div class="section-title">New Repair Ticket - Basic Info (Tạo phiếu sửa chữa - Thông tin cơ bản)</div>
+      <div class="form-grid" id="grid_f_basic">
+        <div class="form-group" id="fg_f_oem"><label class="required">CM Site</label><input list="dl_f_oem" id="f_oem" placeholder="Select or type..." onchange="triggerOemCascade('f')"><datalist id="dl_f_oem"></datalist></div>
+        <div class="form-group" id="fg_f_projectName"><label class="required">Model Name</label><input list="dl_f_projectName" id="f_projectName" placeholder="Select or type..."><datalist id="dl_f_projectName"></datalist></div>
+        <div class="form-group" id="fg_f_build"><label class="required">Build</label><select id="f_build"></select></div>
+        <div class="form-group"><label class="required">SKU NO.</label><input type="text" id="f_skuNo"></div>
+        <div class="form-group"><label class="required">SN (separate several with ,)</label><input type="text" id="f_sn" placeholder="e.g. 123456, 789012"></div>
+        <div class="form-group"><label class="required">Failure Station</label><select id="f_failureStation"></select></div>
+        <div class="form-group"><label class="required">Failure date</label><input type="date" id="f_failureDate" onchange="calcDay('f')"></div>
+        <div class="form-group"> <label class="required">Test Failure Code</label> <input list="dl_tfc" id="f_testFailureCode" placeholder="Type to search, then pick from the list..." onchange="enforceCodeField('f_testFailureCode', 'test')"> <datalist id="dl_tfc"></datalist> </div>
+        <div class="form-group textarea-align" id="fg_f_rootCause"> <label id="lbl_f_rootCause">Root Cause</label> <textarea id="f_rootCause" class="textarea-small"></textarea> </div>
+        <div class="form-group" id="fg_f_failureLog"><label class="required">Failure log. (Description)</label><textarea id="f_failureLog" class="textarea-large"></textarea></div>
+        <div class="form-group" id="fg_f_action"><label class="required">Action</label><textarea id="f_action" class="textarea-large"></textarea></div>
+        <div class="form-group full-width"> <label>📎 Attachments (multiple files, 20MB in total)</label> <input type="file" id="f_attachment" accept=".txt,.log,.zip,.rar,.jpg,.jpeg,.png,.pdf" multiple style="padding: 5px;"> </div>
+      </div>
+      <div class="section-title" style="margin-top: 30px;">Closing & Responsibility (Đóng phiếu và trách nhiệm)</div>
+      <div class="form-grid" id="grid_f_close">
+        <div class="form-group"><label class="required">Status</label><select id="f_status" onchange="calcDay('f')"></select></div>
+        <div class="form-group" id="fg_f_operator"><label id="lbl_f_operator">Operator</label><select id="f_operator"></select></div>
+        <div class="form-group" id="fg_f_category"><label id="lbl_f_category">Category</label><select id="f_category" onchange="triggerCategoryCascade('f')"></select></div>
+        <div class="form-group" id="fg_f_location"><label id="lbl_f_location">Location</label><select id="f_location"></select></div>
+        <div class="form-group" id="fg_f_responsibility"><label id="lbl_f_responsibility">Responsibility</label><select id="f_responsibility"></select></div>
+        <div class="form-group"><label id="lbl_f_finishedDate">Finished Date</label><input type="date" id="f_finishedDate" onchange="calcDay('f')"></div>
+        <div class="form-group"> <label id="lbl_f_defectCode">Defect code</label> <input list="dl_dfc" id="f_defectCode" placeholder="Type to search, then pick from the list..." onchange="enforceCodeField('f_defectCode', 'defect')"> <datalist id="dl_dfc"></datalist> </div>
+        <div class="form-group"><label>Remark</label><input type="text" id="f_remark"></div>
+        <div class="form-group"><label>Repair Day (auto)</label><input type="text" id="f_repairDay" readonly style="background:#eee;"></div>
+      </div>
+      <div class="button-area"> <button class="btn" onclick="submitForm('new')">🚀 Submit</button> <div id="msg_f" style="margin-top:10px; font-weight:bold;"></div> </div>
+    </div>
+  </div>
+
+  <div id="page-edit" class="page">
+    <div class="container" style="border-top: 5px solid #ff9800;">
+      <h2 style="color:#ff9800; text-align:center; margin-top:0;">✏️ Edit Ticket (Sửa phiếu)</h2>
+      <p style="text-align:center; color:#666;">You are editing an existing record. Saving overwrites it. (Bạn đang sửa phiếu đã có. Lưu sẽ ghi đè dữ liệu cũ.)</p>
+      <div class="toolbar-box" style="justify-content: flex-start; background: #fff3e0; border-left: 5px solid #ff9800; margin-bottom: 20px;">
+        <label style="font-weight:bold; font-size:16px; margin-right: 15px; color:#e65100;">Repair Type:</label>
+        <label style="margin-right:15px; cursor:pointer; font-size:15px;"> <input type="radio" name="e_repairType" value="machine" onclick="toggleRepairType('e')" checked> Machine Repair </label>
+        <label style="cursor:pointer; font-size:15px;"> <input type="radio" name="e_repairType" value="board" onclick="toggleRepairType('e')"> Board Repair </label>
+      </div>
+      <input type="hidden" id="e_rowIdx"> <input type="hidden" id="e_sheetName"> <input type="hidden" id="e_existingAttachment"> 
+      <div class="section-title">Ticket Basic Info (Thông tin cơ bản của phiếu)</div>
+      <div class="form-grid" id="grid_e_basic">
+        <div class="form-group" id="fg_e_oem"><label class="required">Location</label><input list="dl_e_oem" id="e_oem" placeholder="Select or type..." onchange="triggerOemCascade('e', true)"><datalist id="dl_e_oem"></datalist></div>
+        <div class="form-group" id="fg_e_projectName"><label class="required">Model Name</label><input list="dl_e_projectName" id="e_projectName" placeholder="Select or type..."><datalist id="dl_e_projectName"></datalist></div>
+        <div class="form-group" id="fg_e_build"><label class="required">Build</label><select id="e_build"></select></div>
+        <div class="form-group"><label class="required">SKU NO.</label><input type="text" id="e_skuNo"></div>
+        <div class="form-group"><label class="required">SN (separate several with ,)</label><input type="text" id="e_sn" placeholder="example: 123456, 789012"></div>
+        <div class="form-group"><label class="required">Failure Station</label><select id="e_failureStation"></select></div>
+        <div class="form-group"><label class="required">Failure date</label><input type="date" id="e_failureDate" onchange="calcDay('e')"></div>
+        <div class="form-group"> <label class="required">Test Failure Code</label> <input list="dl_tfc_edit" id="e_testFailureCode" placeholder="Type to search..."> <datalist id="dl_tfc_edit"></datalist> </div>
+        <div class="form-group textarea-align" id="fg_e_rootCause"> <label id="lbl_e_rootCause">Root Cause</label> <textarea id="e_rootCause" class="textarea-small"></textarea> </div>
+        <div class="form-group" id="fg_e_failureLog"><label class="required">Failure log. (Description)</label><textarea id="e_failureLog" class="textarea-large"></textarea></div>
+        <div class="form-group" id="fg_e_action"><label class="required">Action</label><textarea id="e_action" class="textarea-large"></textarea></div>
+        <div class="form-group full-width"> <label>📎 Add Attachments <span id="e_attachment_link"></span></label> <input type="file" id="e_attachment" accept=".txt,.log,.zip,.rar,.jpg,.jpeg,.png,.pdf" multiple style="padding: 5px;"> </div>
+      </div>
+      <div class="section-title" style="margin-top: 30px;">Closing & Responsibility (Đóng phiếu và trách nhiệm)</div>
+      <div class="form-grid" id="grid_e_close">
+        <div class="form-group"><label class="required">Status</label><select id="e_status" onchange="calcDay('e')"></select></div>
+        <div class="form-group" id="fg_e_operator"><label id="lbl_e_operator">Operator</label><select id="e_operator"></select></div>
+        <div class="form-group" id="fg_e_category"><label id="lbl_e_category">Category</label><select id="e_category" onchange="triggerCategoryCascade('e', true)"></select></div>
+        <div class="form-group" id="fg_e_location"><label id="lbl_e_location">Location</label><select id="e_location"></select></div>
+        <div class="form-group" id="fg_e_responsibility"><label id="lbl_e_responsibility">Responsibility</label><select id="e_responsibility"></select></div>
+        <div class="form-group"><label id="lbl_e_finishedDate">Finished Date</label><input type="date" id="e_finishedDate" onchange="calcDay('e')"></div>
+        <div class="form-group"> <label id="lbl_e_defectCode">Defect code</label> <input list="dl_dfc_edit" id="e_defectCode" placeholder="Type to search..."> <datalist id="dl_dfc_edit"></datalist> </div>
+        <div class="form-group"><label>Remark</label><input type="text" id="e_remark"></div>
+        <div class="form-group"><label>Repair Day (auto)</label><input type="text" id="e_repairDay" readonly style="background:#eee;"></div>
+      </div>
+      <div class="button-area"> <button class="btn" style="background-color:#ff9800;" onclick="submitForm('edit')">💾 Update</button> <button class="btn" style="background-color:#999; margin-left:10px;" onclick="cancelEdit(false)">🔙 Back</button> <div id="msg_e" style="margin-top:10px; font-weight:bold;"></div> </div>
+    </div>
+  </div>
+
+<script>
+    
+    var currentSubmitBtn = null;
+    var currentSubmitBtnOrigText = "";
+    var currentSubmitBtnOrigBg = "";
+
+    function disableSubmitBtn(type) {
+        var pageId = '#page-' + (type === 'rma' ? 'rma' : type === 'edit-rma' ? 'edit-rma' : type === 'edit' ? 'edit' : 'main');
+        currentSubmitBtn = document.querySelector(pageId + ' .button-area button.btn');
+        if (currentSubmitBtn) {
+            currentSubmitBtnOrigText = currentSubmitBtn.innerText;
+            currentSubmitBtnOrigBg = currentSubmitBtn.style.backgroundColor;
+            currentSubmitBtn.disabled = true;
+            currentSubmitBtn.innerText = "⏳ Processing...";
+            currentSubmitBtn.style.backgroundColor = "#9e9e9e";
+            currentSubmitBtn.style.cursor = "not-allowed";
+        }
+    }
+
+    function enableSubmitBtn() {
+        if (currentSubmitBtn) {
+            currentSubmitBtn.disabled = false;
+            currentSubmitBtn.innerText = currentSubmitBtnOrigText;
+            currentSubmitBtn.style.backgroundColor = currentSubmitBtnOrigBg;
+            currentSubmitBtn.style.cursor = "pointer";
+            currentSubmitBtn = null;
+        }
+    }
+
+    function toggleRepairType(prefix) {
+      var typeEl = document.querySelector('input[name="' + prefix + '_repairType"]:checked');
+      if(!typeEl) return;
+      var type = typeEl.value;
+      var fgProj = document.getElementById('fg_' + prefix + '_projectName');
+      var fgBuild = document.getElementById('fg_' + prefix + '_build');
+      var fgLoc = document.getElementById('fg_' + prefix + '_location');
+      var fgResp = document.getElementById('fg_' + prefix + '_responsibility');
+      var fgCat = document.getElementById('fg_' + prefix + '_category');
+      var gridBasic = document.getElementById('grid_' + prefix + '_basic');
+      var gridClose = document.getElementById('grid_' + prefix + '_close');
+      var fgOem = document.getElementById('fg_' + prefix + '_oem');
+      var fgOp = document.getElementById('fg_' + prefix + '_operator');
+      var fgRootCause = document.getElementById('fg_' + prefix + '_rootCause');
+      var fgFailLog = document.getElementById('fg_' + prefix + '_failureLog');
+      var fgAction = document.getElementById('fg_' + prefix + '_action');
+
+      if (type === 'board') {
+        if(fgProj) fgProj.style.display = 'none';
+        if(fgBuild) fgBuild.style.display = 'none';
+        if(fgLoc) fgLoc.style.display = 'none';
+        if(fgResp) fgResp.style.display = 'none';
+        if(gridBasic && fgCat && fgOem) { gridBasic.insertBefore(fgCat, fgOem.nextSibling); }
+        if(fgRootCause) fgRootCause.classList.remove('full-width');
+        if(gridBasic && fgRootCause && fgFailLog) { gridBasic.insertBefore(fgRootCause, fgFailLog); }
+      } else {
+        if(fgProj) fgProj.style.display = '';
+        if(fgBuild) fgBuild.style.display = '';
+        if(fgLoc) fgLoc.style.display = '';
+        if(fgResp) fgResp.style.display = '';
+        if(gridClose && fgCat && fgOp) { gridClose.insertBefore(fgCat, fgOp.nextSibling); }
+        if(fgRootCause) fgRootCause.classList.add('full-width');
+        if(gridBasic && fgRootCause && fgAction) { gridBasic.insertBefore(fgRootCause, fgAction.nextSibling); }
+      }
+    }
+
+   function triggerOemCascade(prefix, isEdit, callback) { 
+  
+  var oem = String(document.getElementById(prefix+'_oem').value || "").trim();
+  var proj = [], oper = []; 
+  
+  for (var i=1; i<globalMenuData.length; i++) { 
+    
+    if (String(globalMenuData[i][colMap.projKey] || "").trim() === oem) { 
+      var p = String(globalMenuData[i][colMap.projList] || "").trim();
+      if (p && proj.indexOf(p)===-1) proj.push(p); 
+    } 
+    if (String(globalMenuData[i][colMap.operKey] || "").trim() === oem) { 
+      var o = String(globalMenuData[i][colMap.operList] || "").trim();
+      if (o && oper.indexOf(o)===-1) oper.push(o); 
+    } 
+  } 
+  
+  
+  var oldProj = String(document.getElementById(prefix+'_projectName').value || "").trim();
+  var oldOper = String(document.getElementById(prefix+'_operator').value || "").trim();
+  
+  fillDatalist('dl_' + prefix + '_projectName', proj); 
+  fillSelect(prefix+'_operator', oper); 
+  
+  if(isEdit) { 
+    if(proj.indexOf(oldProj) !== -1) document.getElementById(prefix+'_projectName').value = oldProj;
+    if(oper.indexOf(oldOper) !== -1) document.getElementById(prefix+'_operator').value = oldOper; 
+  }
+  if(typeof callback === 'function') callback();
+}
+    
+    function triggerCategoryCascade(prefix, isEdit, callback) { 
+      var cat = document.getElementById(prefix+'_category').value; var loc = []; 
+      for (var i=1; i<globalMenuData.length; i++) { if (globalMenuData[i][colMap.locKey] === cat) { var l = globalMenuData[i][colMap.locList]; if (l && loc.indexOf(l)===-1) loc.push(l); } } 
+      var oldLoc = document.getElementById(prefix+'_location').value; fillSelect(prefix+'_location', loc);
+      if(isEdit && loc.indexOf(oldLoc) !== -1) { document.getElementById(prefix+'_location').value = oldLoc; }
+      if(typeof callback === 'function') callback();
+    }
+    
+    function calcDay(prefix) {
+      if (prefix === 'r' || prefix === 'er') return;
+      var failEl = document.getElementById(prefix+'_failureDate'), finEl = document.getElementById(prefix+'_finishedDate'), statEl = document.getElementById(prefix+'_status'), repDayEl = document.getElementById(prefix+'_repairDay');
+      if(!failEl || !finEl || !statEl || !repDayEl) return;
+      var fail = failEl.value, fin = finEl.value, stat = statEl.value, isClose = stat.toLowerCase().indexOf('close') !== -1;
+      if (isClose) {
+        if (!fin) { var d = new Date(); var ts = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); finEl.value = ts; fin = ts; }
+        finEl.readOnly = true; finEl.style.backgroundColor = "#eee";
+      } else { finEl.readOnly = false; finEl.style.backgroundColor = ""; }
+      ['operator', 'category', 'location', 'responsibility', 'finishedDate', 'defectCode', 'rootCause'].forEach(field => { var lbl = document.getElementById('lbl_' + prefix + '_' + field); if (lbl) { if (isClose) lbl.classList.add('required'); else lbl.classList.remove('required'); } });
+      if (!fail) { repDayEl.value = ""; return; }
+      var fDate = new Date(fail); fDate.setHours(0,0,0,0); var eDate = new Date(); eDate.setHours(0,0,0,0);
+      if (isClose) { if (fin) { eDate = new Date(fin); eDate.setHours(0,0,0,0); } else { var d = new Date(); var ts = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); finEl.value = ts; eDate = new Date(ts); eDate.setHours(0,0,0,0); } }
+      var days = Math.floor((eDate.getTime() - fDate.getTime()) / (1000*60*60*24)); repDayEl.value = (days < 0) ? 0 : days;
+    }
+
+     
+    function validateRepairCodeFields(p) {
+      return enforceCodeField(p + '_testFailureCode', 'test') && enforceCodeField(p + '_defectCode', 'defect');
+    }
+
+    function submitForm(type) {
+      var p = (type === 'rma') ? 'r' : (type === 'edit-rma' ? 'er' : (type === 'edit' ? 'e' : 'f')); 
+      var repairTypeString = "";
+      if (type !== 'rma' && type !== 'edit-rma') {
+        var isBoard = false; var repairTypeEl = document.querySelector('input[name="' + p + '_repairType"]:checked');
+        if (repairTypeEl) { repairTypeString = (repairTypeEl.value === 'board') ? 'Board Repair' : 'Machine Repair'; if (repairTypeEl.value === 'board') isBoard = true; }
+        if (isBoard) { var pNameEl = document.getElementById(p+'_projectName'); if(pNameEl) pNameEl.value = ''; var pBldEl = document.getElementById(p+'_build'); if(pBldEl) pBldEl.value = ''; var pLocEl = document.getElementById(p+'_location'); if(pLocEl) pLocEl.value = ''; var pRespEl = document.getElementById(p+'_responsibility'); if(pRespEl) pRespEl.value = ''; }
+        var baseReq = ['oem', 'skuNo', 'sn', 'failureStation', 'failureDate', 'testFailureCode', 'failureLog', 'action', 'status'];
+        if (!isBoard) { baseReq.push('projectName', 'build'); }
+        for (var i = 0; i < baseReq.length; i++) { var el = document.getElementById(p + '_' + baseReq[i]); var fg = document.getElementById('fg_' + p + '_' + baseReq[i]); if (fg && fg.style.display === 'none') continue; if (!el || el.value.trim() === "") { alert("⚠️ Fill in all required fields marked with *. (Vui lòng điền đủ các ô bắt buộc có dấu *.)"); if(el) el.focus(); return; } }
+        var stat = document.getElementById(p + '_status').value.toLowerCase();
+        if (stat.indexOf('close') !== -1) { 
+          var condReq = ['operator', 'category', 'finishedDate', 'defectCode', 'rootCause']; if (!isBoard) { condReq.push('location', 'responsibility'); }
+          for (var j = 0; j < condReq.length; j++) { var cel = document.getElementById(p + '_' + condReq[j]); var cfg = document.getElementById('fg_' + p + '_' + condReq[j]); if (cfg && cfg.style.display === 'none') continue; if (!cel || cel.value.trim() === "") { alert("⚠️ To close a ticket, Operator, Category and the other marked fields are required. (Khi đóng phiếu, Operator, Category và các ô có dấu * là bắt buộc.)"); if(cel) cel.focus(); return; } } 
+        }
+        
+        if (type === 'new' && !validateRepairCodeFields(p)) return;
+      }
+
+      
+      disableSubmitBtn(type);
+
+      var formData = {};
+      if (type === 'rma' || type === 'edit-rma') {
+        formData.oem = document.getElementById(p+'_oem').value; formData.partNumber = document.getElementById(p+'_partNumber').value;
+        formData.projectName = document.getElementById(p+'_projectName').value; formData.build = document.getElementById(p+'_build').value; 
+        var skuEl = document.getElementById(p+'_skuNo'); formData.skuNo = skuEl ? skuEl.value : ""; formData.sn = document.getElementById(p+'_sn').value;
+        formData.failureStation = ''; formData.failureDate = ''; formData.failureLog = ''; formData.action = '';
+        formData.kid = document.getElementById(p+'_kid').value; formData.subject = document.getElementById(p+'_subject').value; formData.priority = document.getElementById(p+'_priority').value; formData.assignee = document.getElementById(p+'_assignee').value;
+        formData.firmwareVersion = document.getElementById(p+'_firmwareVersion').value; formData.tacStatus = document.getElementById(p+'_tacStatus').value; formData.aeFailureDuplication = document.getElementById(p+'_aeFailureDuplication').value; formData.customerTicketNumber = document.getElementById(p+'_customerTicketNumber').value; formData.requestDate = document.getElementById(p+'_requestDate').value; formData.rmaNo = document.getElementById(p+'_rmaNo').value;
+        formData.ufiRmaCaseNumber = document.getElementById(p+'_ufiRmaCaseNumber').value; formData.inOutWarranty = document.getElementById(p+'_inOutWarranty').value; formData.customerReturnTrackingNo = document.getElementById(p+'_customerReturnTrackingNo').value; formData.rmaFailureDescription = document.getElementById(p+'_rmaFailureDescription').value; formData.crmRemark = document.getElementById(p+'_crmRemark').value;
+        formData.tacIssueNo = document.getElementById(p+'_tacIssueNo').value; formData.replacedRepairedBoard = document.getElementById(p+'_replacedRepairedBoard').value;
+        formData.testFailureCode = document.getElementById(p+'_testFailureCode').value; formData.warrantyLabel = document.getElementById(p+'_warrantyLabel').value; formData.actualFailureSymptom = document.getElementById(p+'_actualFailureSymptom').value; formData.receivedDate = document.getElementById(p+'_receivedDate').value; formData.provideCidReportDate = document.getElementById(p+'_provideCidReportDate').value;
+        formData.incomingVisualInspection = document.getElementById(p+'_incomingVisualInspection').value; formData.cidOrNot = document.getElementById(p+'_cidOrNot').value; formData.ufiAgreesToRepairCidDate = document.getElementById(p+'_ufiAgreesToRepairCidDate').value; formData.dueDate = document.getElementById(p+'_dueDate').value; formData.preTestStartDate = document.getElementById(p+'_preTestStartDate').value; formData.repairingStartDate = document.getElementById(p+'_repairingStartDate').value;
+        formData.fullFunctionTestStartDate = document.getElementById(p+'_fullFunctionTestStartDate').value; formData.debugAction = document.getElementById(p+'_debugAction').value; formData.rmaRootCause = document.getElementById(p+'_rmaRootCause').value; formData.returnToFactoryInformation = document.getElementById(p+'_returnToFactoryInformation').value; formData.reportFaDate = document.getElementById(p+'_reportFaDate').value; formData.returnToCustAddress = document.getElementById(p+'_returnToCustAddress').value;
+        formData.shipBackDate = document.getElementById(p+'_shipBackDate').value; formData.repairedReturnTrackingNo = document.getElementById(p+'_repairedReturnTrackingNo').value; formData.repairRework = document.getElementById(p+'_repairRework').value; formData.tat = document.getElementById(p+'_tat').value; formData.tatAdjustment = document.getElementById(p+'_tatAdjustment').value; formData.tatAdjustmentReason = document.getElementById(p+'_tatAdjustmentReason').value;
+        formData.status = document.getElementById(p+'_status').value; formData.operator = document.getElementById(p+'_operator').value; formData.category = document.getElementById(p+'_category').value; formData.location = document.getElementById(p+'_location').value; formData.responsibility = document.getElementById(p+'_responsibility').value; formData.finishedDate = document.getElementById(p+'_finishedDate').value;
+        formData.defectCode = document.getElementById(p+'_defectCode').value; formData.materialPartNumber = document.getElementById(p+'_materialPartNumber').value; formData.qty = document.getElementById(p+'_qty').value; formData.replacedOldSn = document.getElementById(p+'_replacedOldSn').value; formData.replacedNewSn = document.getElementById(p+'_replacedNewSn').value; formData.materialType = document.getElementById(p+'_materialType').value;
+        formData.repairDay = ''; formData.userEmail = currentAuthEmail; formData.userPin = currentAuthPin;
+      } else {
+        formData = { oem: document.getElementById(p+'_oem').value, projectName: document.getElementById(p+'_projectName').value, build: document.getElementById(p+'_build').value, skuNo: document.getElementById(p+'_skuNo').value, sn: document.getElementById(p+'_sn').value, failureStation: document.getElementById(p+'_failureStation').value, failureDate: document.getElementById(p+'_failureDate').value, testFailureCode: document.getElementById(p+'_testFailureCode').value, failureLog: document.getElementById(p+'_failureLog').value, action: document.getElementById(p+'_action').value, rootCause: document.getElementById(p+'_rootCause').value, responsibility: document.getElementById(p+'_responsibility').value, status: document.getElementById(p+'_status').value, finishedDate: document.getElementById(p+'_finishedDate').value, operator: document.getElementById(p+'_operator').value, category: document.getElementById(p+'_category').value, location: document.getElementById(p+'_location').value, remark: document.getElementById(p+'_remark').value, defectCode: document.getElementById(p+'_defectCode').value, repairDay: document.getElementById(p+'_repairDay').value, repairType: repairTypeString, userEmail: currentAuthEmail, userPin: currentAuthPin };
+      }
+      
+      if (type === 'edit' || type === 'edit-rma') formData.existingAttachment = document.getElementById(p+'_existingAttachment').value;
+      var fileInput = document.getElementById(p + '_attachment'), files = fileInput && fileInput.files ? fileInput.files : [];
+      if (files.length > 0) {
+        var totalSize = 0; for (var i = 0; i < files.length; i++) totalSize += files[i].size;
+        if (totalSize > 20 * 1024 * 1024) { alert("⚠️ Files must be under 20MB in total. (Tổng dung lượng file không quá 20MB.)"); enableSubmitBtn(); return; }
+        var msg = document.getElementById('msg_' + p); msg.style.color = "blue"; msg.innerText = "Uploading, do not close the page... (Đang tải lên, không đóng trang...)";
+        var promises = [];
+        for (var i = 0; i < files.length; i++) { promises.push(new Promise(resolve => { var file = files[i]; var reader = new FileReader(); reader.onload = e => resolve({ data: e.target.result.split(',')[1], name: file.name, mimeType: file.type }); reader.readAsDataURL(file); })); }
+        Promise.all(promises).then(fileArray => { formData.files = fileArray; executeSubmit(type, formData, p); });
+      } else { 
+        var msg = document.getElementById('msg_' + p); msg.style.color = "blue"; msg.innerText = "Processing... (Đang xử lý...)"; executeSubmit(type, formData, p);
+      }
+    }
+
+    function executeSubmit(type, formData, p) {
+      var msg = document.getElementById('msg_' + p);
+      var clearFields = function(selector) { document.querySelectorAll(selector).forEach(el => { if (el.type !== 'radio' && el.type !== 'checkbox') el.value = ""; }); refreshAllGuideHints(); };
+      
+      if (type === 'new' || type === 'rma') {
+        google.script.run.withFailureHandler(err => { msg.style.color = "red"; msg.innerText = "❌ Error (Lỗi): " + err.message; enableSubmitBtn(); }).withSuccessHandler(res => { 
+             msg.style.color = "green"; msg.innerText = res; enableSubmitBtn();
+             setTimeout(()=>{ 
+               msg.innerText=""; var d = new Date(); var today = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+               if(type === 'rma'){ clearFields('#page-rma input, #page-rma select, #page-rma textarea'); if(document.getElementById('r_requestDate')) document.getElementById('r_requestDate').value = today; } 
+               else { clearFields('#page-main input, #page-main select, #page-main textarea'); var radMain = document.querySelector('input[name="f_repairType"][value="machine"]'); if(radMain) radMain.checked = true; toggleRepairType('f'); if(document.getElementById('f_failureDate')) document.getElementById('f_failureDate').value = today;
+               triggerOemCascade('f'); triggerCategoryCascade('f'); calcDay('f'); }
+             }, 3000);
+        }).saveRepairData(formData, type);
+      } 
+      else if (type === 'edit-rma') {
+        var rowIdx = document.getElementById('er_rowIdx').value;
+        google.script.run.withFailureHandler(err => { msg.style.color = "red"; msg.innerText = "❌ Error (Lỗi): " + err.message; enableSubmitBtn(); }).withSuccessHandler(res => { 
+            msg.style.color = "green"; msg.innerText = res; enableSubmitBtn(); setTimeout(()=>{ msg.innerText=""; cancelEdit(true); }, 3000); 
+        }).updateRmaData(formData, rowIdx);
+      }
+      else {
+        var rowIdx = document.getElementById('e_rowIdx').value; var sheetName = document.getElementById('e_sheetName').value;
+        google.script.run.withFailureHandler(err => { msg.style.color = "red"; msg.innerText = "❌ Error (Lỗi): " + err.message; enableSubmitBtn(); }).withSuccessHandler(res => { msg.style.color = "green"; msg.innerText = res; enableSubmitBtn(); setTimeout(()=>{ msg.innerText=""; cancelEdit(true); }, 3000); }).updateRepairData(formData, rowIdx, sheetName);
+      }
+    }
+    
+    function keepStoredOptions(pairs) {
+      pairs.forEach(function(p) { var el = document.getElementById(p[0]), v = String(p[1] || ''); if (!el || !v || el.value === v) return; if (el.tagName === 'SELECT') { var o = document.createElement('option'); o.value = o.text = v; el.appendChild(o); } el.value = v; });
+    }
+    function loadToEdit(rowStr, sourcePage) {
+      lastPageBeforeEdit = sourcePage || 'page-pending'; var row = JSON.parse(decodeURIComponent(rowStr)); 
+      document.getElementById('nav-edit').style.display = 'block'; switchPage('page-edit', document.getElementById('nav-edit'));
+      document.getElementById('e_rowIdx').value = row[24]; if(document.getElementById('e_sheetName')) { document.getElementById('e_sheetName').value = row[25] || ""; }
+      document.getElementById('e_failureDate').value = parseSafeDateString(row[6]); document.getElementById('e_finishedDate').value = parseSafeDateString(row[13]);
+      document.getElementById('e_oem').value = row[0]; document.getElementById('e_category').value = row[15];
+      document.getElementById('e_build').value = row[2]; document.getElementById('e_skuNo').value = row[3]; document.getElementById('e_sn').value = row[4]; document.getElementById('e_failureStation').value = row[5]; document.getElementById('e_testFailureCode').value = row[7]; document.getElementById('e_rootCause').value = row[10];
+      document.getElementById('e_responsibility').value = row[11]; document.getElementById('e_status').value = row[12]; document.getElementById('e_defectCode').value = row[18]; document.getElementById('e_remark').value = row[17];
+     triggerOemCascade('e', false, function() { 
+  document.getElementById('e_projectName').value = String(row[1] || '').trim(); 
+  document.getElementById('e_operator').value = String(row[14] || '').trim(); 
+});
+      triggerCategoryCascade('e', false, function() { document.getElementById('e_location').value = row[16] || ''; });
+      calcDay('e'); document.getElementById('e_failureLog').value = row[8] || ''; document.getElementById('e_action').value = row[9] || '';
+      var repairTypeStr = row[23] || ''; var isBoardRepair = (!row[1] && !row[2] && !row[16]);
+      var radMachine = document.querySelector('input[name="e_repairType"][value="machine"]'), radBoard = document.querySelector('input[name="e_repairType"][value="board"]');
+      if (repairTypeStr.indexOf('Board') !== -1 && radBoard) { radBoard.checked = true; } else if (repairTypeStr.indexOf('Machine') !== -1 && radMachine) { radMachine.checked = true; } else { if (isBoardRepair && radBoard) radBoard.checked = true; else if (radMachine) radMachine.checked = true; }
+      toggleRepairType('e');
+      var attachUrlStr = row[22] || ''; document.getElementById('e_existingAttachment').value = attachUrlStr; var linkSpan = document.getElementById('e_attachment_link');
+      if (attachUrlStr) { var urls = attachUrlStr.match(/https?:\/\/[^\s,]+/g) || []; linkSpan.innerHTML = urls.map((u, i) => '(<a href="'+escHtml(u)+'" target="_blank" style="color:blue;">File '+(i+1)+'</a>)').join(' '); } 
+      else { linkSpan.innerHTML = '(no files)'; }
+      document.getElementById('e_attachment').value = '';
+      keepStoredOptions([['e_build', row[2]], ['e_failureStation', row[5]], ['e_responsibility', row[11]], ['e_status', row[12]], ['e_operator', row[14]], ['e_category', row[15]], ['e_location', row[16]]]);
+      refreshAllGuideHints();
+    }
+
+function cancelEdit(isUpdated) { 
+  
+  var navEdit = document.getElementById('nav-edit');
+  if (navEdit) navEdit.style.display = 'none';
+  
+  var navEditRma = document.getElementById('nav-edit-rma');
+  if (navEditRma) navEditRma.style.display = 'none';
+
+  
+  var targetPage = lastPageBeforeEdit || 'page-pending';
+
+  
+  var navId = 'nav-' + targetPage.replace('page-', '');
+  var btnEl = document.getElementById(navId);
+
+  
+  switchPage(targetPage, btnEl);
+
+  
+  if (isUpdated) { 
+    if (targetPage === 'page-pending') loadPending();
+    else if (targetPage === 'page-search') runSearch(true);
+    else if (targetPage === 'page-mrpending') loadMRPending(); 
+    else if (targetPage === 'page-mrsearch') runMRSearch();
+  }
+}
+</script>

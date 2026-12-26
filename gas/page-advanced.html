@@ -1,0 +1,37 @@
+  <div id="page-advanced" class="page">
+    <div class="container" style="max-width: 95%;">
+      <div class="section-title">📈 Advanced Statistics (Thống kê nâng cao)</div>
+      <div class="toolbar-box">
+        <label style="font-weight:bold;">Location:</label> <select id="adv_oem" onchange="loadAdvProjects()" style="padding:6px; width:120px;"><option value="">-- All --</option></select>
+        <label style="font-weight:bold;">Model Name:</label> <select id="adv_project" style="padding:6px; width:150px;"><option value="">-- All --</option></select> <span style="border-left: 2px solid #ccc; height: 20px; margin: 0 10px;"></span>
+        <label style="font-weight:bold;">Date Range:</label> <input type="date" id="adv_start"> ~ <input type="date" id="adv_end"> <button class="btn" style="padding: 8px 25px; margin-left:15px; background-color:#4CAF50;" onclick="drawAdvancedCharts()">Analyze</button>
+      </div>
+      <div id="advMsg" style="text-align:center; color:blue; margin-bottom: 20px;">Building charts... (Đang dựng biểu đồ...)</div>
+      <div class="form-grid" style="grid-template-columns: 1fr 1fr; gap: 20px;"> <div class="chart-container" id="adv_chart_fs"></div> <div class="chart-container" id="adv_chart_resp"></div> <div class="chart-container" id="adv_chart_eff"></div> <div class="chart-container" id="adv_chart_cat"></div> <div class="chart-container full-width" id="adv_chart_loc" style="width: 60%; margin: 0 auto;"></div> </div>
+    </div>
+  </div>
+
+<script>
+    google.charts.load('current', {'packages':['corechart']});
+    
+    function loadAdvProjects() { var oem = document.getElementById('adv_oem').value, projEl = document.getElementById('adv_project');
+      projEl.innerHTML = '<option value="">-- All --</option>'; var projs = []; for (var i=1; i<globalMenuData.length; i++) { if (oem === "" || globalMenuData[i][colMap.projKey] === oem) { var p = globalMenuData[i][colMap.projList]; if (p && projs.indexOf(p)===-1) projs.push(p); } } projs.forEach(p => { var o = document.createElement('option'); o.value = o.text = p; projEl.appendChild(o); });
+    }
+
+    function drawAdvancedCharts() {
+      var filters = { oem: document.getElementById('adv_oem').value, projectName: document.getElementById('adv_project').value, startDate: document.getElementById('adv_start').value, endDate: document.getElementById('adv_end').value };
+      var msgEl = document.getElementById('advMsg'); if (msgEl) msgEl.innerText = "Analyzing... (Đang phân tích...)";
+      google.script.run.withSuccessHandler(stats => {
+        if (msgEl) msgEl.innerText = ""; if(!stats) return;
+        function createDataTable(obj, col1, col2) { var dt = new google.visualization.DataTable(); dt.addColumn('string', col1); dt.addColumn('number', col2); for(var key in obj) { dt.addRow([key, obj[key]]); } return dt; }
+        var dtFs = createDataTable(stats.failureStation, 'Station', 'Count'), fsEl = document.getElementById('adv_chart_fs'); if(fsEl) { if(dtFs.getNumberOfRows() > 0) new google.visualization.PieChart(fsEl).draw(dtFs, { title: 'Failure Station Ratio', pieSliceText: 'percentage', titleTextStyle: { fontSize: 16, bold: true } }); else fsEl.innerHTML = "<p align='center'>No data (Không có dữ liệu)</p>"; }
+        var dtResp = createDataTable(stats.responsibility, 'Responsibility', 'Count'), respEl = document.getElementById('adv_chart_resp'); if(respEl) { if(dtResp.getNumberOfRows() > 0) new google.visualization.PieChart(respEl).draw(dtResp, { title: 'Responsibility Distribution by Project', pieHole: 0.4, titleTextStyle: { fontSize: 16, bold: true } }); else respEl.innerHTML = "<p align='center'>No data (Không có dữ liệu)</p>"; }
+        var dtEff = createDataTable(stats.repairEfficiency, 'Efficiency', 'Count'), effEl = document.getElementById('adv_chart_eff');
+        if(effEl) { if(dtEff.getNumberOfRows() > 0) new google.visualization.PieChart(effEl).draw(dtEff, { title: 'Repair Effeciency', is3D: true, colors: ['#81c784', '#78909c', '#e57373'], titleTextStyle: { fontSize: 16, bold: true } }); else effEl.innerHTML = "<p align='center'>No data (Không có dữ liệu)</p>"; }
+        var dtCat = createDataTable(stats.category, 'Category', 'Count'), catEl = document.getElementById('adv_chart_cat');
+        if(catEl) { if(dtCat.getNumberOfRows() > 0) new google.visualization.PieChart(catEl).draw(dtCat, { title: 'All Category Distribution', is3D: true, titleTextStyle: { fontSize: 16, bold: true } }); else catEl.innerHTML = "<p align='center'>No data (Không có dữ liệu)</p>"; }
+        var dtLoc = createDataTable(stats.location, 'Location', 'Count'), locEl = document.getElementById('adv_chart_loc');
+        if(locEl) { if(dtLoc.getNumberOfRows() > 0) new google.visualization.PieChart(locEl).draw(dtLoc, { title: 'Location Distribution', is3D: true, titleTextStyle: { fontSize: 16, bold: true } }); else locEl.innerHTML = "<p align='center'>No data (Không có dữ liệu)</p>"; }
+      }).getAdvancedStatistics(filters);
+    }
+</script>

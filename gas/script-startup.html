@@ -1,0 +1,75 @@
+<script>
+    window.onload = function() {
+      openLoginModal();
+      google.script.run.withSuccessHandler(function(roleInfo) {
+        currentAuthEmail = roleInfo.email || ""; 
+        var emailInput = document.getElementById('loginEmail');
+        if(emailInput && !emailInput.value) emailInput.value = currentAuthEmail;
+        applyUserRole(roleInfo);
+      }).getUserRole();
+      
+      loadDashboardCharts();
+      
+      var d = new Date();
+      var today = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+      var failDateEl = document.getElementById('f_failureDate'); if(failDateEl) failDateEl.value = today;
+      var rFailDateEl = document.getElementById('r_failureDate'); if(rFailDateEl) rFailDateEl.value = today;
+      var rReqDateEl = document.getElementById('r_requestDate'); if(rReqDateEl) rReqDateEl.value = today;
+      
+      var d30 = new Date(); d30.setDate(d30.getDate() - 30);
+      var past30 = d30.getFullYear() + '-' + String(d30.getMonth()+1).padStart(2,'0') + '-' + String(d30.getDate()).padStart(2,'0');
+      var sStart = document.getElementById('searchStart'), sEnd = document.getElementById('searchEnd');
+      if(sStart) sStart.value = past30; if(sEnd) sEnd.value = today;
+      
+      var msStart = document.getElementById('mrSearchReqStart'), msEnd = document.getElementById('mrSearchReqEnd');
+      if(msStart) msStart.value = past30; if(msEnd) msEnd.value = today;
+
+      var pStart = document.getElementById('pendingStart'), pEnd = document.getElementById('pendingEnd'); if(pStart) pStart.value = "";
+      if(pEnd) pEnd.value = "";
+      var aStart = document.getElementById('adv_start'), aEnd = document.getElementById('adv_end'); if(aStart) aStart.value = past30; if(aEnd) aEnd.value = today;
+
+      calcDay('f'); calcDay('r'); updateSearchInputDatalist(); updatePendingInputDatalist();
+      toggleRepairType('f'); toggleRepairType('e');
+
+      google.script.run.withSuccessHandler(function(data) {
+        if (data.length <= 1) return;
+        globalMenuData = data; 
+        var oems = getUniqueValues(colMap.oem);
+        var statsList = getUniqueValues(colMap.status);
+        ['f', 'e', 'r', 'er'].forEach(prefix => { 
+          fillDatalist('dl_' + prefix + '_oem', oems); 
+          fillSelect(prefix+'_build', getUniqueValues(colMap.build)); fillSelect(prefix+'_failureStation', getUniqueValues(colMap.failStation)); 
+          fillSelect(prefix+'_status', statsList); fillSelect(prefix+'_category', getUniqueValues(colMap.category)); fillSelect(prefix+'_responsibility', getUniqueValues(colMap.resp)); 
+        });
+        
+        
+
+        var pCm = document.getElementById('pendingCmFilter'); if(pCm) { pCm.innerHTML = '<option value="">-- All --</option>'; oems.forEach(v => { var o = document.createElement('option'); o.value = o.text = v; pCm.appendChild(o); }); }
+        var sCm = document.getElementById('searchCmFilter'); if(sCm) { sCm.innerHTML = '<option value="">-- All --</option>'; oems.forEach(v => { var o = document.createElement('option'); o.value = o.text = v; sCm.appendChild(o); }); }
+        
+        var sStatSelect = document.getElementById('searchStatusFilter');
+        if(sStatSelect) { sStatSelect.innerHTML = '<option value="">-- All --</option>'; statsList.forEach(v => { var o = document.createElement('option'); o.value = o.text = v; sStatSelect.appendChild(o); }); }
+        
+        updateSearchProjects(); updatePendingProjects(); updatePendingOperators();
+        var aOem = document.getElementById('adv_oem'); if(aOem) { aOem.innerHTML = '<option value="">-- All --</option>'; oems.forEach(v => { var o = document.createElement('option'); o.value = o.text = v; aOem.appendChild(o); }); loadAdvProjects(); }
+      }).getDropdownData();
+
+      google.script.run.withSuccessHandler(function(mrData) {
+        var mrLoc = document.getElementById('mrPendingLocationFilter'); if(mrLoc) { mrLoc.innerHTML = '<option value="">-- All --</option>'; mrData.locs.forEach(v => { var o = document.createElement('option'); o.value = o.text = v; mrLoc.appendChild(o); }); }
+        var mrsLoc = document.getElementById('mrSearchLocationFilter'); if(mrsLoc) { mrsLoc.innerHTML = '<option value="">-- All --</option>'; mrData.locs.forEach(v => { var o = document.createElement('option'); o.value = o.text = v; mrsLoc.appendChild(o); }); }
+        
+        var erOemDl = document.getElementById('dl_er_oem');
+        if(erOemDl) {
+            mrData.locs.forEach(v => {
+                var exists = Array.from(erOemDl.options).some(opt => opt.value === v);
+                if (!exists) { var o = document.createElement('option'); o.value = v; erOemDl.appendChild(o); }
+            });
+        }
+      }).withFailureHandler(function(err){ console.log("Error loading MR dropdown: " + err); }).getMRDropdownData();
+      
+      initGuideHints(); initGuideForm(); initMgrPreview();
+      loadErrorData();       
+      loadGuideHintMap();    
+      
+      };
+</script>

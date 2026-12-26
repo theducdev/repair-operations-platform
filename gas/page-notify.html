@@ -1,0 +1,194 @@
+  <div id="page-notify" class="page">
+    <div class="container" style="max-width: 1000px;">
+      <div class="section-title">📧 Notifications & Schedules (Thông báo và lịch chạy) - Superuser</div>
+        
+        <div id="ntfBox" class="notify-box">
+          <h3>📧 Mailing Lists per CM Site (Danh sách nhận mail theo nhà máy)</h3>
+          <div class="hint-text">Each CM site has its own To and CC lists. (Mỗi nhà máy có danh sách To và CC riêng.) <b>Daily report & charts</b>: the site gets a daily report and appears on the Dashboard. (Nhà máy nhận báo cáo ngày và hiện trên Dashboard.) <b>New code notice</b>: all ticked groups share one mail and nobody gets it twice. Changes apply after Save Lists. (Các nhóm được chọn nhận chung một thư, không ai nhận trùng. Bấm Save Lists để áp dụng.)</div>
+          <div id="mail_groups"></div>
+          <div class="ntf-actions">
+            <input type="text" id="mail_newName" list="dl_factories" placeholder="CM site name, e.g. CTU">
+            <datalist id="dl_factories"></datalist>
+            <button type="button" class="btn-mini" onclick="mailAddGroup()">＋ Add Site / Group</button>
+            <button type="button" class="btn-mini green" onclick="saveMailSettingsUI()">💾 Save Lists</button>
+            <button type="button" class="btn-mini gray" onclick="loadMailSettings(true)">🔄 Reload (discard changes)</button>
+            <span id="mail_dirty" style="color:#e65100; font-weight:bold; display:none;">● Unsaved changes</span>
+          </div>
+          <div id="mail_msg" class="msg-pre" style="font-weight:bold;"></div>
+
+          <h3>⏰ Schedules (Lịch chạy tự động)</h3>
+          <div class="hint-text">Google runs these in the background, some minutes after the set hour. (Google chạy nền, thực tế trễ sau giờ đã đặt một lúc.)</div>
+          <div id="sched_box"></div>
+          <div id="sched_msg" class="msg-pre" style="font-weight:bold;"></div>
+        </div>
+    </div>
+  </div>
+
+<script>
+     
+    function initNotifyPage() { if (mailState.dirty) return; loadMailSettings(); }    
+    var mailState = { groups: [], known: [], status: null, loaded: false, busy: false, dirty: false };
+
+    function mailAuth() { return { userEmail: currentAuthEmail, userPin: currentAuthPin }; }
+    function mailSetBusy(b) {
+      mailState.busy = b;
+      var btns = document.querySelectorAll('#ntfBox button');
+      for (var i = 0; i < btns.length; i++) btns[i].disabled = b;
+    }
+    function mailMsg(text, color) { var m = $id('mail_msg'); m.style.color = color || '#333'; m.innerText = text || ''; }
+    function schedMsg(text, color) { var m = $id('sched_msg'); m.style.color = color || '#333'; m.innerText = text || ''; }
+    function mailTouch() { mailState.dirty = true; $id('mail_dirty').style.display = 'inline'; }
+    function mailClean() { mailState.dirty = false; $id('mail_dirty').style.display = 'none'; }
+
+    function mailApply(res) {
+      mailState.groups = (res.groups || []).map(function(g) {
+        return { name: g.name, to: (g.to || []).slice(), cc: (g.cc || []).slice(), daily: !!g.daily, code: !!g.code };
+      });
+      mailState.known = res.knownFactories || [];
+      mailState.status = res.status || mailState.status;
+      var dl = $id('dl_factories'); dl.innerHTML = '';
+      mailState.known.forEach(function(n) { var o = document.createElement('option'); o.value = n; dl.appendChild(o); });
+      renderMailGroups(); renderSchedules();
+    }
+
+    function loadMailSettings(force) {
+      if (mailState.busy) return;
+      if (force && mailState.dirty && !confirm('Unsaved changes will be lost. Reload? (Thay đổi chưa lưu sẽ mất. Tải lại?)')) return;
+      mailSetBusy(true); mailMsg('Loading... (Đang tải...)', 'blue'); schedMsg('');
+      google.script.run.withFailureHandler(function(err) { mailSetBusy(false); mailMsg('❌ Load failed (Tải thất bại): ' + (err && err.message), 'red'); })
+        .withSuccessHandler(function(res) {
+          mailSetBusy(false);
+          if (!res || !res.ok) { mailMsg((res && res.message) || 'Load failed (Tải thất bại)', 'red'); return; }
+          mailApply(res); mailState.loaded = true; mailClean(); mailMsg('');
+        }).getMailSettings(mailAuth());
+    }
+
+    function mailListHtml(gi, kind, title) {
+      var list = mailState.groups[gi][kind], n = list.filter(function(x) { return String(x).trim(); }).length;
+      var h = '<div class="mail-col"><div class="mail-col-title">' + title + ' <span class="mail-count">' + n + ' people</span></div>';
+      list.forEach(function(e, ri) {
+        h += '<div class="mail-row"><input type="text" value="' + escHtml(e) + '" placeholder="name@company.com" oninput="mailSetEmail(' + gi + ',\'' + kind + '\',' + ri + ',this.value)">'
+          + '<button type="button" class="btn-mini danger" title="Remove this recipient" onclick="mailDelEmail(' + gi + ',\'' + kind + '\',' + ri + ')">✕</button></div>';
+      });
+      return h + '<button type="button" class="btn-mini gray" onclick="mailAddEmail(' + gi + ',\'' + kind + '\')">＋ Add</button></div>';
+    }
+
+    function renderMailGroups() {
+      var h = '';
+      if (!mailState.groups.length) h = '<p style="color:#888;">No site or group yet. Enter a name below and press Add Site / Group. (Chưa có nhà máy hoặc nhóm nào. Nhập tên bên dưới rồi bấm Add Site / Group.)</p>';
+      mailState.groups.forEach(function(g, gi) {
+        h += '<div class="mail-card"><div class="mail-head">'
+          + '<input type="text" class="mc-name" value="' + escHtml(g.name) + '" placeholder="CM site name" oninput="mailSetName(' + gi + ',this.value)" onchange="renderSchedules()">'
+          + '<label class="mc-flag"><input type="checkbox" ' + (g.daily ? 'checked' : '') + ' onchange="mailSetFlag(' + gi + ',\'daily\',this.checked)"> Daily report & charts</label>'
+          + '<label class="mc-flag"><input type="checkbox" ' + (g.code ? 'checked' : '') + ' onchange="mailSetFlag(' + gi + ',\'code\',this.checked)"> New code notice</label>'
+          + '<button type="button" class="btn-mini danger" onclick="mailDeleteGroup(' + gi + ')">🗑 Delete</button></div>'
+          + '<div class="mail-cols">' + mailListHtml(gi, 'to', 'Recipients (To)') + mailListHtml(gi, 'cc', 'Copy (CC)') + '</div></div>';
+      });
+      $id('mail_groups').innerHTML = h;
+    }
+
+    function mailSetName(gi, v) { mailState.groups[gi].name = v; mailTouch(); }
+    function mailSetFlag(gi, k, v) { mailState.groups[gi][k] = !!v; mailTouch(); renderSchedules(); }
+    function mailSetEmail(gi, kind, ri, v) { mailState.groups[gi][kind][ri] = v; mailTouch(); }
+    function mailDelEmail(gi, kind, ri) { mailState.groups[gi][kind].splice(ri, 1); mailTouch(); renderMailGroups(); }
+    function mailAddEmail(gi, kind) {
+      mailState.groups[gi][kind].push(''); mailTouch(); renderMailGroups();
+      var card = document.querySelectorAll('#mail_groups .mail-card')[gi];
+      var inputs = card ? card.querySelectorAll('.mail-col:nth-child(' + (kind === 'to' ? 1 : 2) + ') .mail-row input') : [];
+      if (inputs.length) inputs[inputs.length - 1].focus();
+    }
+    function mailAddGroup() {
+      var inp = $id('mail_newName'), name = inp.value.trim();
+      if (!name) { alert('Enter a CM site name first. (Nhập tên nhà máy trước.)'); inp.focus(); return; }
+      var dup = mailState.groups.some(function(g) { return g.name.trim().toLowerCase() === name.toLowerCase(); });
+      if (dup) { alert('' + name + ' is already in the list. (đã có trong danh sách.)'); return; }
+      mailState.groups.push({ name: name, to: [], cc: [], daily: false, code: true });
+      inp.value = ''; mailTouch(); renderMailGroups(); renderSchedules();
+      var cards = document.querySelectorAll('#mail_groups .mail-card');
+      if (cards.length) cards[cards.length - 1].scrollIntoView({ block: 'nearest' });
+    }
+    function mailDeleteGroup(gi) {
+      var g = mailState.groups[gi];
+      if (!confirm('Delete the mailing list of (Xoá danh sách của) [' + g.name + ']?\nTakes effect after Save Lists. (Có hiệu lực sau khi bấm Save Lists.)')) return;
+      mailState.groups.splice(gi, 1); mailTouch(); renderMailGroups(); renderSchedules();
+    }
+
+    function saveMailSettingsUI() {
+      if (mailState.busy) return;
+      var payload = mailState.groups.map(function(g) {
+        var clean = function(a) { return a.map(function(x) { return String(x).trim(); }).filter(Boolean); };
+        return { name: g.name.trim(), to: clean(g.to), cc: clean(g.cc), daily: g.daily, code: g.code };
+      });
+      mailSetBusy(true); mailMsg('Saving... (Đang lưu...)', 'blue');
+      google.script.run.withFailureHandler(function(err) { mailSetBusy(false); mailMsg('❌ Error (Lỗi): ' + (err && err.message), 'red'); })
+        .withSuccessHandler(function(res) {
+          mailSetBusy(false);
+          if (!res || !res.ok) { mailMsg((res && res.message) || 'Save failed (Lưu thất bại)', 'red'); return; }
+          mailApply(res); mailClean(); mailMsg(res.message, 'green');
+        }).saveMailSettings({ groups: payload, userEmail: currentAuthEmail, userPin: currentAuthPin });
+    }
+
+    function schedBtns(kind, st, hourText) {
+      return '<button type="button" class="btn-mini ' + (st.enabled ? 'gray' : 'green') + '" onclick="mailSchedule(\'' + kind + '\',true)">' + (st.enabled ? '🔁 Reset to daily ' + hourText : '▶ Enable (daily ' + hourText + ')') + '</button>'
+        + '<button type="button" class="btn-mini danger" ' + (st.enabled ? '' : 'disabled') + ' onclick="mailSchedule(\'' + kind + '\',false)">⏸ Disable</button>';
+    }
+    function schedState(st) { return '<span class="sched-state ' + (st.enabled ? 'ok' : 'warn') + '">' + (st.enabled ? '✅ Enabled' : '⚠️ Not enabled') + '</span>'; }
+    function hh(n) { return (n < 10 ? '0' : '') + n + ':00'; }
+
+    function renderSchedules() {
+      var st = mailState.status, box = $id('sched_box');
+      if (!st) { box.innerHTML = ''; return; }
+      var sel = $id('sched_testFactory') ? $id('sched_testFactory').value : '';
+      var opts = mailState.groups.filter(function(g) { return g.daily && g.name.trim(); }).map(function(g) {
+        return '<option value="' + escHtml(g.name.trim()) + '"' + (g.name.trim() === sel ? ' selected' : '') + '>' + escHtml(g.name.trim()) + '</option>';
+      }).join('');
+      var s = st.snapshot, d = st.daily, c = st.code;
+      box.innerHTML =
+        '<div class="sched-row"><div class="sched-title">🕐 Daily WIP Snapshot (' + hh(s.hour) + ')' + schedState(s) + '</div>'
+        + '<div class="sched-desc">Runs at about ' + hh(s.hour) + ' and writes the On going, Pending and Verifying counts of each site to the WIP_History sheet. The Dashboard draws past days from it. (Ghi số On going, Pending, Verifying của từng nhà máy vào sheet WIP_History, Dashboard dùng để vẽ các ngày đã qua.)</div>'
+        + '<div class="sched-info">Records (Số bản ghi): ' + s.historyRows + ', latest day (ngày gần nhất): ' + (s.lastDate || 'none (chưa có)') + '\nLast run (Lần chạy gần nhất): ' + (s.lastRun || 'never (chưa chạy)') + '</div>'
+        + '<div class="sched-actions">' + schedBtns('snapshot', s, hh(s.hour)) + '</div></div>'
+
+        + '<div class="sched-row"><div class="sched-title">📨 Daily Repair Report (one mail per site)' + schedState(d) + '</div>'
+        + '<div class="sched-desc">One mail per site with a machine chart and a board chart. High WIP warning when open machines exceed ' + d.highWip + '. Sent only to sites with Daily report & charts ticked and a To address. (Mỗi nhà máy một thư, có biểu đồ máy và bo mạch. Cảnh báo High WIP khi số máy chờ vượt ngưỡng. Chỉ gửi nhà máy có bật báo cáo ngày và có người nhận To.)</div>'
+        + '<div class="sched-info">Last run (Lần chạy gần nhất): ' + (d.lastRun || 'never (chưa chạy)') + '</div>'
+        + '<div class="sched-actions">' + schedBtns('daily', d, hh(d.hour))
+        + '<span style="margin-left:10px;">Test:</span><select id="sched_testFactory">' + (opts || '<option value="">(none)</option>') + '</select>'
+        + '<button type="button" class="btn-mini" onclick="mailTestDaily()">📨 Send me a test report</button></div></div>'
+
+        + '<div class="sched-row"><div class="sched-title">🆕 New Code Notice (daily ' + hh(c.hour) + ')' + schedState(c) + '</div>'
+        + '<div class="sched-desc">Sent only when new codes were added, with an Excel file of all codes. Recipients: every group with New code notice ticked. (Chỉ gửi khi có mã mới, kèm Excel toàn bộ mã. Người nhận: mọi nhóm có bật thông báo mã mới.)</div>'
+        + '<div class="sched-info">Not yet notified, since (Chưa thông báo, từ) ' + c.since + ': Defect Code ' + c.pendingDefect + ', Test Error Code ' + c.pendingTest + '\nLast run (Lần chạy gần nhất): ' + (c.lastRun || 'never (chưa chạy)') + '</div>'
+        + '<div class="sched-actions">' + schedBtns('code', c, hh(c.hour))
+        + '<button type="button" class="btn-mini" onclick="mailTestCode()">📨 Send me a test mail</button></div></div>';
+    }
+
+    function mailCall(fnName, args, busyText, onDone) {
+      if (mailState.busy) return;
+      mailSetBusy(true); schedMsg(busyText, 'blue');
+      google.script.run.withFailureHandler(function(err) { mailSetBusy(false); renderSchedules(); schedMsg('❌ Error (Lỗi): ' + (err && err.message), 'red'); })
+        .withSuccessHandler(function(res) {
+          mailSetBusy(false);
+          if (res && res.status) mailState.status = res.status;
+          renderSchedules();
+          schedMsg((res && res.message) || 'Done (Xong)', (res && res.ok) ? 'green' : 'red');
+          if (onDone) onDone(res);
+        })[fnName](args);
+    }
+    function mailSchedule(kind, enabled) {
+      var a = mailAuth(); a.kind = kind; a.enabled = enabled;
+      mailCall('setScheduleEnabled', a, enabled ? 'Setting the schedule... (Đang đặt lịch...)' : 'Disabling... (Đang tắt...)');
+    }
+    function mailTestDaily() {
+      var f = $id('sched_testFactory') ? $id('sched_testFactory').value : '';
+      if (!f) { alert('Tick Daily report & charts for a site and save first. (Hãy bật báo cáo ngày cho một nhà máy và lưu trước.)'); return; }
+      if (mailState.dirty && !confirm('There are unsaved changes. The test uses the saved version. Continue? (Có thay đổi chưa lưu. Bản thử dùng dữ liệu đã lưu. Tiếp tục?)')) return;
+      if (!confirm('A test report will be sent to you (Gửi thử báo cáo cho bạn): [' + f + ']. OK?')) return;
+      var a = mailAuth(); a.factory = f;
+      mailCall('sendDailyReportTest', a, 'Sending, charts are being built... (Đang gửi, đang dựng biểu đồ...)');
+    }
+    function mailTestCode() {
+      if (!confirm('Send yourself a test mail with the Excel file of all codes? (Gửi thử cho bạn một thư kèm Excel toàn bộ mã?)')) return;
+      mailCall('sendCodeDigestTest', mailAuth(), 'Sending, the Excel file is being built... (Đang gửi, đang tạo file Excel...)');
+    }
+</script>

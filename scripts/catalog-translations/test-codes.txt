@@ -1,0 +1,325 @@
+B01-0001|Lỗi khi cập nhật checksum and crcs
+B01-0002|Lỗi khi đọc thông tin CPU EEPROM
+B01-0003|Lỗi khi đặt I/O 0xe392
+B01-0004|Lỗi khi cập nhật thông tin FRU
+B01-0005|Lỗi khi đọc thông tin mac
+B01-0006|Lỗi khi ghi mac address vào eeprom
+B02-0001|Header FRU không xác định
+B03-0001|Lỗi quy trình khởi tạo và kiểm tra EEPROM
+C01-0001|BMC FW bất thường
+C01-0002|Cập nhật BMC thất bại
+C02-0001|Không phát hiện AST1150
+C02-0002|Lỗi khi kiểm tra thiết bị Broadcom, mở
+C02-0003|Lỗi khi đọc thông tin Intel I210 Gigabit Ethernet
+C02-0004|Lỗi khi đọc thông tin bộ điều khiển Ethernet Broadcom
+C02-0005|Lỗi khi kiểm tra thiết bị qua PCIe
+C02-0006|Không phát hiện NTM Board
+C02-0007|Không phát hiện BMC Board
+C02-0008|Không phát hiện SSD
+C02-0009|Lỗi khi đọc thông tin ASPEED AST1150 PCI-to-PCI Bridge
+C02-0010|Lỗi khi đọc thông tin bộ điều khiển ASMedia SATA
+C03-0001|Lỗi khi kiểm tra trạng thái thuộc tính SSD
+C04-0001|Lỗi khi khởi tạo IO Expander
+C04-0002|PORT không khởi động được
+C05-0001|Lỗi khi cập nhật DPLL FW
+C05-0002|Lỗi khi kiểm tra dpll_25M
+C05-0003|Lỗi khi cấu hình CP2130
+C06-0001|Lỗi khi ntm đọc nội dung FPGA
+C06-0002|Lỗi khi kiểm tra phiên bản FPGA của Timing Board
+C07-0001|Gỡ khoá bảo vệ Intel ME Flash (HMRFPO) thất bại
+C07-0002|Giải nén thất bại
+C08-0001|Lỗi khi cập nhật ONIE
+C09-0001|Xác nhận thông tin phần cứng thất bại
+C10-0001|Lỗi khi mở rộng dung lượng đĩa sử dụng
+C11-0001|Tải Diag thất bại
+C11-0002|Phiên bản bo mạch chủ bất thường
+D01-0001|Phát hiện sai số lượng SSD
+D02-0001|Cấu hình bộ nhớ (RAM) của hệ thống bất thường
+D02-0002|Tốc độ bộ nhớ đo được bất thường
+D03-0001|Lỗi khi truyền dữ liệu với MCU qua I2C
+D04-0001|Lỗi khi đọc cảm biến trạng thái PSU
+D05-0001|Sai phiên bản TPM
+F01-0001|Mất gói tin
+F01-0002|Số liệu của bộ tạo gói tin (pktgen) trên port 0 và port 1 bị sai
+F02-0001|Test kr: giao diện không kết nối được
+F02-0002|Lỗi khi đặt chuyển tiếp cưỡng bức (Force Forwarding)
+F02-0003|Lỗi kết nối SFP28 PORT
+F02-0004|Rớt gói tin
+F03-0001|Mất gói tin khi test i210
+F03-0002|Ổ cứng không vào chế độ chỉ đọc
+F03-0003|Lỗi kết nối giao diện mgmt
+F04-0001|Kiểm tra MAC I2C có truy cập bình thường không
+F04-0002|Phát hiện CPU EEPROM bất thường qua i2c
+F04-0003|Kiểm tra EEPROM của QSFPDD có truy cập bình thường không
+F04-0004|Kiểm tra P1V05 có truy cập bình thường không
+F04-0005|Không phát hiện I210
+F06-0001|Bit Error Rate (BER) bất thường
+F07-0001|Lỗi test chẩn đoán BroadSync (BS)
+F07-0002|ocxo dpll lock thất bại
+F07-0003|gnss 10MHz dpll lock thất bại
+F07-0004|Giá trị CN bất thường
+F07-0005|GNSS_1PPS dpll lock thất bại
+F07-0006|Lỗi khoá DPLL (vòng khoá pha số, Digital Phase-Locked Loop) trong môi trường SyncE (Ethernet đồng bộ, Synchronous Ethernet)
+F07-0007|Test DPLL (vòng khoá pha số, Digital Phase-Locked Loop) khi không cấp tín hiệu clock ngoài
+F07-0008|Lỗi khoá SMA-10MHz signal & dpll
+F07-0009|Khoá DPLL (Digital Phase-Locked Loop) theo tín hiệu tham chiếu 10MHz thất bại
+F07-0010|Lỗi quy trình khoá DPLL dùng tín hiệu 1PPS（1 Pulse Per Second） nhận từ SMB làm nguồn tham chiếu
+F07-0011|Lỗi khoá Sync-J2C signal & dpll
+F07-0012|Lỗi NTM FPGA khoá PKT-TOD
+F07-0013|Trạng thái khoá Synce-RCVD-2 DPLL (Digital Phase-Locked Loop) bất thường
+F07-0014|Lỗi NTM FPGA khoá RJ45-TOD
+F07-0015|Lỗi khoá SMA to 1PPS
+F07-0016|Chạy lệnh ioget 0xe55 thất bại
+F07-0017|Lỗi test DPLL Lock của NTM Board với Broadcom Chip
+F07-0018|Lỗi test đồng bộ clock và khởi tạo của Ethernet đồng bộ 10G (SyncE)
+F07-0019|Lỗi test khoá DPLL với "Synce-Q2C0"
+F07-0020|Lỗi test khoá DPLL với tín hiệu 1PPS (1 Pulse Per Second)
+F07-0021|Lỗi FPGA Lock GNSS-TOD
+F07-0022|Lỗi khoá tín hiệu clock giữa lớp PHY và SyncE
+F07-0023|Kiểm tra dấu thời gian phần cứng PTP(Precision Time Protocol, PTP) thất bại|Không tìm thấy chuỗi "0x0020"
+F08-0001|Lỗi cấu hình KR
+F08-0002|Không phát hiện PHY
+F09-0001|Test cơ chế ngắt BITS(Building Integrated Timing Supply) thất bại|Bảo đảm tín hiệu ngắt của thiết bị đồng bộ thời gian (Timing Card) hoạt động bình thường
+F09-0002|Lỗi test cơ chế ngắt PTP（Precision Time Protocol） của chip
+F09-0003|CPU không bắt được tín hiệu 1PPS từ bên ngoài
+F10-0001|Lỗi khi đọc địa chỉ TCA9554
+F10-0002|Lỗi khi truy cập thông tin Fan
+F10-0003|Phát hiện bất thường ở bộ mở rộng GPIO trên bus I²C
+F11-0001|Lỗi test khoá FPGA với tín hiệu Packet-Based ToD（Time of Day）
+F11-0002|Ghi ảnh BCM88800 (broadsync) vào EEPROM thất bại
+F11-0003|Nạp CP2130 thất bại
+F11-0004|Lỗi test khoá clock SyncE（Synchronous Ethernet） qua PHY (chip lớp vật lý)
+F11-0005|Khởi tạo thư viện SPI thất bại
+F11-0006|Lỗi khi đọc thanh ghi（Register） hoặc vùng nhớ (thường là vùng trạng thái) bên trong module DPLL|Dùng để debug trạng thái DPLL hoặc xác nhận giá trị thanh ghi sau khi cấu hình có đúng như mong đợi
+F11-0007|Lỗi khởi tạo và test module Broadcom BroadSync (BS)
+F11-0008|Lỗi khi khởi tạo module NTM và thiết bị DPLL
+F12-0001|Test system bench thất bại
+F12-0002|Lỗi test đọc ghi SSD
+F12-0003|Lỗi test hiệu năng CPU
+F12-0004|Lỗi test hiệu năng bộ nhớ
+F12-0005|Lỗi test hiệu năng SSD
+F13-0001|Lỗi test beacon LED
+F13-0002|RJ45 LED bất thường
+F13-0003|Lỗi test Fabric LED
+F13-0004|Đèn PSU bất thường
+F13-0005|Lỗi test SFP PORT LED
+F13-0006|Lỗi test QSFP PORT LED
+F13-0007|Lỗi test LED quạt
+F13-0008|Lỗi test SFP28 LED
+F14-0001|Đọc SPI Flash ID của BIOS thất bại
+F15-0001|Lỗi test MAC DRAM BIST（Built-In Self-Test, cơ chế tự kiểm tra）
+F16-0001|Lỗi khi debug phần cứng mức thấp trên Broadcom chip và kiểm tra tình trạng DDR
+F16-0002|Trạng thái Fabric Port bất thường
+F16-0003|Lỗi test bộ đếm hệ thống và giám sát lưu lượng
+F16-0004|Phát hiện trạng thái QSFP bất thường
+F16-0005|Lỗi debug bcmdnx stk err'
+F16-0006|Lỗi kết nối I2C của FPGA/NIF port
+F16-0007|Lỗi test tốc độ truyền
+F16-0008|Lỗi quy trình khởi tạo và cấu hình chip Broadcom PHY
+F16-0009|PRBS bất thường
+F17-0001|Lỗi test DPLL Lock của linh kiện IDT82P*****
+F18-0001|Tốc độ quạt bất thường
+F19-0001|Lỗi test PSU
+F19-0002|Đường GPIO của quạt bất thường
+F19-0003|Test GPIO phát hiện đường PSU bất thường
+F19-0004|Test GPIO phát hiện đường CPU bất thường
+F19-0005|Lỗi dò SPI Flash
+F19-0006|Lỗi khi reset BMC
+F19-0007|Phát hiện cảm biến bất thường
+F20-0001|Phiên bản PSU FW bất thường
+F22-0001|Test bằng i2c Bus phát hiện mux hoạt động bất thường
+F23-0001|Lỗi Polling GNSS
+F24-0001|Lỗi test ngắt PORT
+F24-0002|Lỗi khi đọc điện áp
+F24-0003|Lỗi test ngắt CPLD
+F25-0001|Ghi vào quạt thất bại
+F26-0001|Reset i2c Switch thất bại
+F26-0003|Khởi tạo NTM thất bại
+F26-0004|Khởi tạo ROV thất bại
+F26-0005|Khởi tạo Thermal thất bại
+F26-0006|Khởi tạo KR thất bại
+F26-0007|Lỗi test reset chip IDT82P33831
+F26-0008|Lỗi test: mac PCIe sau khi reset phải được phát hiện và kết nối lại bình thường
+F26-0009|Test reset OP2 bị fail
+F26-0010|Khởi tạo IOEXP thất bại
+F26-0011|Lỗi reset và kiểm tra trạng thái module thu vệ tinh NEO-M8T（GNSS module）
+F27-0001|Lỗi BMC Ping sever
+F28-0001|Lỗi khi in thông tin FRU của máy
+F29-0001|Phát hiện J2C bất thường
+F29-0002|Phát hiện P0V88 bất thường
+F33-0001|Lỗi khi đọc nội dung CPLD bo mạch chủ qua LPC（Low Pin Count）
+F33-0002|Lỗi khi đọc nội dung CPLD của CPU Board qua LPC（Low Pin Count）
+F34-0001|Lỗi test Micro USB
+F35-0001|SSD hết dung lượng
+F36-0001|Lỗi test USB 2.0
+F36-0002|Lỗi test USB 3.0
+F37-0001|Tốc độ quạt PSU bất thường
+F38-0001|Lỗi test rò điện
+F39-0001|Lỗi test TPM
+F41-0001|Kiểm tra bất thường về tốc độ kết nối thực tế và độ rộng kênh（Lane Width） của thiết bị PCIe
+N01-0001|Lỗi ghi, đọc thiết bị I2C
+N01-0002|Kiểm tra EEPROM của QSFP có truy cập bình thường không
+N01-0003|Phát hiện lỗi ATA
+N01-0004|Lỗi kiểm tra hoặc cập nhật phiên bản BIOS
+N01-0005|Kiểm tra EEPROM của PSU có truy cập bình thường không
+N01-0006|RTCRST (Real-Time Clock Reset) bất thường
+N01-0007|Lỗi tự kiểm tra BMC
+N01-0008|Không phát hiện thiết bị|Không đặt được địa chỉ IP cho giao diện mạng vì thiết bị mạng（Network Interface） chỉ định không tồn tại
+N01-0009|Hệ thống khởi động thất bại
+N01-0010|Script bị buộc dừng
+N01-0011|Phát hiện BMC FRU bất thường qua i2c
+N01-0012|Khởi động lại nhưng không vào được GRUB
+N01-0013|Phát hiện Broadcom Ethernet Controller bất thường
+N01-0014|Lỗi khi phát hiện tín hiệu OP2
+N01-0015|Phiên bản firmware chip Broadcom PHY bất thường
+N01-0016|Phiên bản CPLD bất thường
+N01-0017|Lỗi test dải điều chỉnh được của đồng bộ clock
+N01-0018|Lỗi khi đọc nhiệt độ mac
+N01-0019|Lỗi ECC
+N01-0020|Không phát hiện chip Broadcom
+N01-0021|Cấp nguồn nhưng máy không khởi động
+N01-0022|Lỗi kiểm tra BIOS SPI Flash（QSPI）
+N01-0023|Rớt gói tin khi test KR(MGMT FAIL)
+N01-0024|Kiểm tra EEPROM của SFP28 có truy cập bình thường không
+N01-0025|Kiểm tra EEPROM của SFPDD có truy cập bình thường không
+N01-0026|Lỗi kiểm tra GPIO
+N01-0027|Phát hiện lỗi phần cứng
+N01-0028|Phát hiện chip clock Ethernet đồng bộ bất thường
+N01-0029|Lỗi test Single Loopback nhiều cổng
+N01-0030|Lỗi khi đọc UCD
+N01-0031|Lỗi khi đọc MB EEPROM qua i2c
+N01-0032|Đặt tốc độ 25Gbps cho toàn bộ port thất bại
+N01-0033|Lỗi khi đọc LPC
+N01-0034|Lỗi test ngắt
+N01-0035|Truy cập thanh ghi I/O (địa chỉ 0x602) thất bại
+N01-0036|Lấy nhiệt độ transceiver thất bại
+N01-0037|Lỗi đọc cảm biến nhiệt độ
+N01-0038|Không tìm thấy S5
+N01-0039|Lỗi khi đọc cảm biến phần cứng
+N01-0040|Kiểm tra EEPROM của SFP+ có truy cập bình thường không
+N01-0041|Kiểm tra NIF PORT có truy cập bình thường không
+N01-0042|Cảnh báo Mac quá nhiệt
+N01-0043|Kiểm tra NIFDD có truy cập bình thường không
+N01-0044|Kiểm tra CPU_CLK Gen có truy cập bình thường không
+N01-0045|Ghi RTC thất bại
+N01-0046|Lỗi kiểm tra PCI bridge
+N01-0047|Lỗi khi phát hiện và đọc thông tin Broadcom Chip
+N01-0048|Lỗi khởi tạo DPLL
+N01-0049|Sai số lượng Mac
+N01-0050|Lỗi test Sys LED
+N01-0051|Lỗi test LED
+N01-0052|Trạng thái port bất thường
+N01-0053|Đăng nhập quá thời gian chờ
+N01-0054|Lỗi khởi tạo firmware, đọc nhiệt độ/điện áp, đặt chế độ làm việc, huấn luyện Tx Training và đặt tham số Pre-emphasis của thiết bị PHY
+N01-0055|Không có console
+N01-0056|Lỗi test GNSS LED
+N01-0057|Reset NTM FPGA thất bại
+N01-0058|Cập nhật hệ thống nos quá thời gian chờ
+N01-0059|Phát hiện sai số lượng OP2
+N01-0060|Hư hại bề ngoài
+N01-0061|Nhiệt độ Heater bất thường
+N01-0062|Lỗi test Loopback LED
+N01-0063|Không phát hiện NTM TMP75
+N01-0064|Lỗi test PSU_MCU
+N01-0065|Lỗi test VDDC OP2
+N01-0066|Nhiệt độ PSU bất thường
+N01-0067|Phát hiện CPU Board CPLD bất thường
+N01-0068|Phát hiện NTM EEPROM bất thường
+N01-0069|Lỗi khởi tạo MAC
+N01-0070|Lỗi test đèn Sync
+N01-0071|Phát hiện Mux trên bo mạch chủ bất thường
+N01-0072|Lỗi khi phát hiện CPLD
+N01-0073|Trở kháng NIF PORT bất thường
+N01-0074|Phát hiện AVS CORE bất thường
+N01-0075|Phát hiện I/O EXP trên bo mạch chủ bất thường
+N01-0076|Lỗi khởi tạo FPGA
+N01-0077|Phát hiện P3V3 trên bo mạch chủ bất thường
+N01-0078|Phát hiện MPS2953 bất thường
+N01-0079|Phát hiện P0V8 bất thường
+N01-0080|Lỗi test TPM
+N01-0081|Phát hiện GNSS bất thường qua I2C Bus
+N01-0082|Số lượng KBP bất thường
+N01-0083|Phát hiện DPLL bất thường
+N01-0084|Trạng thái khoá PLL bất thường
+N01-0085|Cảm biến nhiệt độ bất thường
+N01-0086|Số lần boot on spi 0 bất thường
+N01-0087|Kết nối bất thường
+N01-0088|Chạy "runbcm.sh ufi" quá thời gian chờ
+N01-0089|Lỗi khi phát hiện cpld qua mux
+N01-0090|Chờ root@ubuntu quá thời gian
+N01-0091|Lỗi khi xoá bản ghi bên trong BMC
+N01-0092|Mọi NIF Port ghi EEPROM và byte của module QSFP-DD（đặt 0x7f thành 0x2）
+N01-0093|Chưa nạp igb driver của Intel i210
+N01-0094|Khởi tạo PCIE thất bại
+N01-0095|Ghi sự kiện CPLD thất bại
+N01-0096|Không có ASIC gắn kèm|Broadcom BDE（Board Device Enumerator） là nền tảng để SDK khởi tạo ASIC. Nếu không nhận dạng được thiết bị trên PCIe bus thì sẽ báo No attached units.
+N01-0097|Không chạy được file thực thi kr_mdio
+N01-0098|Bật chế độ Free-Run của chip đồng bộ clock( IDT 82P33831) thất bại
+N01-0099|Lỗi khi đọc dữ liệu cổng I/O（I/O port）0x717
+N01-0100|Lỗi khi đọc dữ liệu cổng I/O（I/O port）0x704
+N01-0101|Lỗi khi đọc dữ liệu cổng I/O（I/O port）0x713
+N01-0102|Lỗi khi chạy ipmitool raw 0x3c 0x12 0x8 0x51 0x06
+N01-0103|Hiện grub> khi khởi động
+N01-0104|Lỗi khi đọc nhật ký sự kiện hệ thống
+N01-0105|Lỗi khi xác nhận trạng thái " BMCbootOK"|Tạo file BMCbootOK trong thư mục /tmp/ và ghi nội dung "PASS" thất bại
+N01-0106|Cảnh báo chuyển console nối tiếp
+N01-0107|Không phát hiện bất thường
+N01-0108|Phát hiện USB Bus (Bus) và thiết bị thất bại|Không cắm USB nhưng lại xuất hiện usbbus
+N01-0109|Lệnh bị ngắt rồi hệ thống khởi động lại
+N01-0110|Không tìm thấy "graceful shutdown" trong sel elist
+N01-0111|Lỗi khi đặt hoặc đọc trạng thái một linh kiện phần cứng
+N01-0112|Phát hiện lỗi "uncorrectable"
+N01-0113|Kiểm tra PCIe cho MAC
+N01-0114|Kiểm tra PCIe cho BMC
+N01-0115|Kiểm tra PCIe cho I210
+N01-0116|Kiểm tra PCIe cho FPGA
+N01-0117|Vào DIAG quá thời gian chờ
+N01-0118|Lỗi giao tiếp I/O giữa driver card mạng（ixgbe） và chip lớp vật lý（CS4227） khi khởi tạo hoặc reset
+N01-0119|Lỗi khi chuyển từ hệ thống Linux sang BMC
+N01-0120|Đọc ghi DC/DC ROV thất bại
+N01-0121|Đọc I2C MUX và Board ID thất bại
+N01-0122|Thiếu chip clock DPLL
+N01-0123|Khoá PLL bên trong MAC quá thời gian chờ
+N01-0124|Sai phiên bản CPU Board
+N01-0125|Khởi động từ SPI1
+N01-0126|Không có lỗi|Theo yêu cầu của R&D
+N02-0001|Chập mạch
+N02-0002|Hở mạch
+N02-0003|Linh kiện bất thường
+N02-0004|Cấp nguồn bất thường
+P01-0001|Phát hiện QSFPDD bất thường
+P01-0002|Lỗi khi đọc Loopback SN qua NIF PORT
+P01-0003|Lỗi khi đọc trạng thái tín hiệu nguồn ổn định（Power Good, PG） qua IO Expander và CPLD
+P01-0004|Giao diện mạng Intel i210 chưa kết nối
+P01-0005|Kiểm tra TX/RX LOS (mất tín hiệu nhận) của SFP port
+P01-0006|Kiểm tra lỗi TX/RX của SFP port|Khác với 0264, vì trên SFP PORT là các chân PIN khác nhau
+R01-0001|Không đọc được nhiệt độ MAC DIE từ CPLD
+R01-0002|Lỗi xảy ra khi BMC thử nhận kết nối
+R01-0003|Lỗi khi thực hiện graceful shutdown
+R02-0001|Lỗi khi đọc và in dữ liệu bản ghi bên trong BMC
+R02-0002|Phát hiện Q2C bất thường qua i2c
+R02-0003|Dòng điện đầu ra PSU bất thường
+R03-0001|Lỗi khi kiểm tra thông tin thiết bị OP
+R04-0001|Nút reset bất thường
+U01-0001|Quá thời gian chờ (lỗi) khi cập nhật KR
+U01-0002|Khởi tạo logic Signal Detect（SIGDET） hoàn tất
+U01-0003|Kiểm tra trạng thái nguồn hệ thống
+U02-0001|Lỗi khi cập nhật FPGA của Timing Board
+U03-0001|Lỗi khi kiểm tra phiên bản firmware và mã kiểm tra (CRC) của thiết bị PHY
+U03-0002|HBM bất thường
+U03-0003|PCIe không phát hiện Broadcom SoC
+U03-0004|Lỗi nạp EEPROM và khởi tạo PHY|Nạp và cập nhật firmware（Firmware） của mọi chip PHY từ EEPROM
+U04-0001|Lỗi khi nạp firmware Broadcom PHY (nạp EEPROM)
+U05-0001|Lỗi khi đọc nội dung file test chỉ định từ thiết bị EEPROM
+U06-0001|Cập nhật UCD thất bại
+U07-0001|Cập nhật CPLD thất bại
+U08-0001|Không đọc được số phiên bản trong EEPROM của card mạng
+U09-0001|Ghi NAND thất bại
+U10-0001|Đọc hoặc chuyển thanh ghi I2C Mux (0xe5c) thất bại
+U10-0002|Gửi lệnh IPMI raw tạm dừng hoặc bật lại BMC polling nhưng không có phản hồi
+U10-0003|Đọc thanh ghi 0xE2 thất bại
+U10-0004|Nạp firmware bị timeout
+U10-0005|So sánh phiên bản sau khi nâng cấp không khớp
+U10-0006|Đọc IPMI sensor thất bại
+U10-0007|PSU phát hiện các Flag cảnh báo OverTEMP, OverCUR
+U10-0008|Không đọc được thông tin FRU của Board hoặc PSU

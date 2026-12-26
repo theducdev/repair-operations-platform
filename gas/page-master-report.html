@@ -1,0 +1,416 @@
+  <div id="page-rma" class="page">
+    <div class="container" style="border-top: 5px solid #d32f2f;">
+      <div class="toolbar-box" style="background:#e3f2fd; justify-content: flex-start; border-left: 5px solid #1976d2;">
+        <label style="font-weight:bold; color:#0d47a1; margin-bottom: 0;">📥 Excel Import:</label>
+        <input type="file" id="r_excel_import" accept=".xlsx, .xls" style="background: white; border: 1px solid #ccc; padding: 4px;">
+        <button class="btn" style="background-color:#1976d2; padding:6px 15px; font-size:14px; margin: 0;" onclick="handleExcelImport()">Import</button>
+        <span id="msg_r_import" style="margin-left: 15px; font-weight:bold;"></span>
+      </div>
+      <div class="section-title">📋 Master Report - Basic Info (Thông tin cơ bản)</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Location</label><input list="dl_r_oem" id="r_oem" placeholder="Select or type..." onchange="triggerOemCascade('r')"><datalist id="dl_r_oem"></datalist></div>
+        <div class="form-group"><label>Model Name</label><input list="dl_r_projectName" id="r_projectName" placeholder="Select or type..."><datalist id="dl_r_projectName"></datalist></div>
+        <div class="form-group"><label>Build</label><select id="r_build"></select></div>
+        <div class="form-group"><label>Part Number</label><input type="text" id="r_partNumber"></div>
+        <div class="form-group"><label>S/N (separate several with ,)</label><input type="text" id="r_sn" placeholder="example: 123456, 789012"></div>
+        <div class="form-group"><label>RMA No.</label><input type="text" id="r_rmaNo"></div>
+      </div>
+      <div class="section-title" style="margin-top: 30px;">📋 E-service or CRM data</div>
+      <div class="form-grid">
+        <div class="form-group"><label>kid</label><input type="text" id="r_kid"></div>
+        <div class="form-group"><label>Subject</label><input type="text" id="r_subject"></div>
+        <div class="form-group"><label>Priority</label><input type="text" id="r_priority"></div>
+        <div class="form-group"><label>Assignee</label><input type="text" id="r_assignee"></div>
+        <div class="form-group"><label>Firmware version</label><input type="text" id="r_firmwareVersion"></div>
+        <div class="form-group">
+  <label>TAC Status</label>
+  <select id="r_tacStatus">
+    <option value="">-- Select --</option>
+    <option value="In process">In process</option>
+    <option value="In process(Unit Received)">In process(Unit Received)</option>
+    <option value="In process(Pre-Test)">In process(Pre-Test)</option>
+    <option value="In process(Repairing)">In process(Repairing)</option>
+    <option value="In process(Full Function Test)">In process(Full Function Test)</option>
+    <option value="Repair Completed">Repair Completed</option>
+    <option value="Return to Factory">Return to Factory</option>
+    <option value="Deliver Completed">Deliver Completed</option>
+    <option value="Finish">Finish</option>
+  </select>
+</div>
+        <div class="form-group"><label>AE Failure Duplication</label><input type="text" id="r_aeFailureDuplication"></div>
+        <div class="form-group"><label>Customer Ticket Number</label><input type="text" id="r_customerTicketNumber"></div>
+        <div class="form-group"><label>Request date</label><input type="date" id="r_requestDate"></div>
+        <div class="form-group"><label>Ufi RMA Case number</label><input type="text" id="r_ufiRmaCaseNumber"></div>
+        <div class="form-group"> <label>In/Out Warranty</label> <select id="r_inOutWarranty"> <option value="">-- Select --</option> <option value="In Warranty">In Warranty</option> <option value="Out of Warranty">Out of Warranty</option> </select> </div>
+        <div class="form-group"><label>Customer Return Tracking No.</label><input type="text" id="r_customerReturnTrackingNo"></div>
+        <div class="form-group full-width"><label>Remark</label><textarea id="r_crmRemark" class="textarea-small"></textarea></div>
+        <div class="form-group full-width"><label>RMA Failure Description</label><textarea id="r_rmaFailureDescription" class="textarea-small"></textarea></div>
+      </div>
+      <div class="section-title" style="margin-top: 30px;">📋 Repair Center (Trung tâm sửa chữa điền)</div>
+      <div class="form-grid">
+        <div class="form-group"><label>TAC Issue No</label><input type="text" id="r_tacIssueNo"></div>
+        <div class="form-group"><label>Replaced / Repaired Board</label><input type="text" id="r_replacedRepairedBoard"></div>
+        <div class="form-group"><label>Warranty Label (Y/N)</label><input type="text" id="r_warrantyLabel"></div>
+        <div class="form-group"> <label>Test Failure Code</label> <input list="dl_tfc_rma" id="r_testFailureCode" placeholder="Type to search..."> <datalist id="dl_tfc_rma"></datalist> </div>
+        <div class="form-group"><label>Actual Failure symptom</label><input type="text" id="r_actualFailureSymptom"></div>
+        <div class="form-group"><label>Received Date</label><input type="date" id="r_receivedDate"></div>
+        <div class="form-group"><label>Provide CID report date</label><input type="date" id="r_provideCidReportDate"></div>
+        <div class="form-group"><label>Incoming Visual Inspection</label><input type="text" id="r_incomingVisualInspection"></div>
+        <div class="form-group"><label>CID or not</label><input type="text" id="r_cidOrNot"></div>
+        <div class="form-group"><label>Ufi agrees to repair CID date</label><input type="date" id="r_ufiAgreesToRepairCidDate"></div>
+        <div class="form-group"><label>Due Date</label><input type="date" id="r_dueDate"></div>
+        <div class="form-group"><label>Pre-Test Start Date</label><input type="date" id="r_preTestStartDate"></div>
+        <div class="form-group"><label>Repairing Start Date</label><input type="date" id="r_repairingStartDate"></div>
+        <div class="form-group"><label>Full Function Test Start Date</label><input type="date" id="r_fullFunctionTestStartDate"></div>
+        <div class="form-group full-width"><label>Debug Action</label><textarea id="r_debugAction" class="textarea-large"></textarea></div>
+        <div class="form-group full-width"><label>Root Cause</label><textarea id="r_rmaRootCause" class="textarea-small"></textarea></div>
+        <div class="form-group"><label>Return to Factory Information</label><input type="text" id="r_returnToFactoryInformation"></div>
+        <div class="form-group"><label>Report FA Date</label><input type="date" id="r_reportFaDate"></div>
+        <div class="form-group"><label>Return to CUST Address</label><input type="text" id="r_returnToCustAddress"></div>
+        <div class="form-group"><label>Ship back date</label><input type="date" id="r_shipBackDate"></div>
+        <div class="form-group"><label>Repaired Return Tracking No</label><input type="text" id="r_repairedReturnTrackingNo"></div>
+        <div class="form-group"> <label>Repair/Rework</label> <select id="r_repairRework"> <option value="">-- Select --</option> <option value="Repair">Repair</option> <option value="Rework">Rework</option> </select> </div>
+        <div class="form-group"><label>TAT</label><input type="text" id="r_tat"></div>
+        <div class="form-group"><label>TAT-Adjustment</label><input type="text" id="r_tatAdjustment"></div>
+        <div class="form-group full-width"><label>TAT-Adjustment Reason</label><textarea id="r_tatAdjustmentReason" class="textarea-small"></textarea></div>
+      </div>
+      <div class="section-title" style="margin-top: 30px;">Closing & Responsibility (Đóng phiếu và trách nhiệm)</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Status</label><select id="r_status"></select></div>
+        <div class="form-group"><label id="lbl_r_operator">Operator</label><select id="r_operator"></select></div>
+        <div class="form-group"><label id="lbl_r_category">Category</label><select id="r_category" onchange="triggerCategoryCascade('r')"></select></div>
+        <div class="form-group"><label id="lbl_r_location">Location</label><select id="r_location"></select></div>
+        <div class="form-group"><label id="lbl_r_responsibility">Responsibility</label><select id="r_responsibility"></select></div>
+        <div class="form-group"><label id="lbl_r_finishedDate">Finished Date</label><input type="date" id="r_finishedDate"></div>
+        <div class="form-group"> <label id="lbl_r_defectCode">Defect code</label> <input list="dl_dfc_rma" id="r_defectCode" placeholder="Type to search..."> <datalist id="dl_dfc_rma"></datalist> </div>
+        <div class="form-group"><label>Material Part Number</label><input type="text" id="r_materialPartNumber"></div>
+        <div class="form-group"><label>QTY</label><input type="text" id="r_qty"></div>
+        <div class="form-group"><label>Replaced Old SN</label><input type="text" id="r_replacedOldSn"></div>
+        <div class="form-group"><label>Replaced New SN</label><input type="text" id="r_replacedNewSn"></div>
+        <div class="form-group"> <label>Material Type</label> <select id="r_materialType"> <option value="">-- Select --</option> <option value="Repair">Repair</option> <option value="Rework">Rework</option> <option value="CID">CID</option> </select> </div>
+        <div class="form-group full-width"> <label>📎 Attachments (multiple files)</label> <input type="file" id="r_attachment" accept=".txt,.log,.zip,.rar,.jpg,.jpeg,.png,.pdf" multiple style="padding: 5px;"> </div>
+        <div class="form-group" style="display:none;"><label>Repair Day (auto)</label><input type="text" id="r_repairDay" readonly style="background:#eee;"></div>
+      </div>
+      <div class="button-area"> <button class="btn" style="background-color: #d32f2f;" onclick="submitForm('rma')">🚀 Submit Master Report</button> <div id="msg_r" style="margin-top:10px; font-weight:bold;"></div> </div>
+    </div>
+  </div>
+
+  <div id="page-edit-rma" class="page">
+    <div class="container" style="border-top: 5px solid #ff9800;">
+      <h2 style="color:#ff9800; text-align:center; margin-top:0;">✏️ Edit MR Record (Sửa phiếu MR)</h2>
+      <p style="text-align:center; color:#666;">You are editing a Master Report record. Saving overwrites it. (Bạn đang sửa phiếu Master Report. Lưu sẽ ghi đè dữ liệu cũ.)</p>
+      <input type="hidden" id="er_rowIdx"> <input type="hidden" id="er_existingAttachment"> 
+      <div class="section-title">📋 Master Report - Basic Info (Thông tin cơ bản)</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Location</label><input list="dl_er_oem" id="er_oem" placeholder="Select or type..." onchange="triggerOemCascade('er', true)"><datalist id="dl_er_oem"></datalist></div>
+        <div class="form-group"><label>Model Name</label><input list="dl_er_projectName" id="er_projectName" placeholder="Select or type..."><datalist id="dl_er_projectName"></datalist></div>
+        <div class="form-group"><label>Build</label><select id="er_build"></select></div>
+        <div class="form-group"><label>Part Number</label><input type="text" id="er_partNumber"></div>
+        <div class="form-group"><label>S/N (separate several with ,)</label><input type="text" id="er_sn"></div>
+        <div class="form-group"><label>RMA No.</label><input type="text" id="er_rmaNo"></div>
+      </div>
+      <div class="section-title" style="margin-top: 30px;">📋 E-service or CRM data</div>
+      <div class="form-grid">
+        <div class="form-group"><label>kid</label><input type="text" id="er_kid"></div>
+        <div class="form-group"><label>Subject</label><input type="text" id="er_subject"></div>
+        <div class="form-group"><label>Priority</label><input type="text" id="er_priority"></div>
+        <div class="form-group"><label>Assignee</label><input type="text" id="er_assignee"></div>
+        <div class="form-group"><label>Firmware version</label><input type="text" id="er_firmwareVersion"></div>
+        <div class="form-group">
+  <label>TAC Status</label>
+  <select id="er_tacStatus">
+    <option value="">-- Select --</option>
+    <option value="In process">In process</option>
+    <option value="In process(Unit Received)">In process(Unit Received)</option>
+    <option value="In process(Pre-Test)">In process(Pre-Test)</option>
+    <option value="In process(Repairing)">In process(Repairing)</option>
+    <option value="In process(Full Function Test)">In process(Full Function Test)</option>
+    <option value="Repair Completed">Repair Completed</option>
+    <option value="Return to Factory">Return to Factory</option>
+    <option value="Deliver Completed">Deliver Completed</option>
+    <option value="Finish">Finish</option>
+  </select>
+</div>
+        <div class="form-group"><label>AE Failure Duplication</label><input type="text" id="er_aeFailureDuplication"></div>
+        <div class="form-group"><label>Customer Ticket Number</label><input type="text" id="er_customerTicketNumber"></div>
+        <div class="form-group"><label>Request date</label><input type="date" id="er_requestDate"></div>
+        <div class="form-group"><label>Ufi RMA Case number</label><input type="text" id="er_ufiRmaCaseNumber"></div>
+        <div class="form-group"> <label>In/Out Warranty</label> <select id="er_inOutWarranty"> <option value="">-- Select --</option> <option value="In Warranty">In Warranty</option> <option value="Out of Warranty">Out of Warranty</option> </select> </div>
+        <div class="form-group"><label>Customer Return Tracking No.</label><input type="text" id="er_customerReturnTrackingNo"></div>
+        <div class="form-group full-width"><label>Remark</label><textarea id="er_crmRemark" class="textarea-small"></textarea></div>
+        <div class="form-group full-width"><label>RMA Failure Description</label><textarea id="er_rmaFailureDescription" class="textarea-small"></textarea></div>
+      </div>
+      <div class="section-title" style="margin-top: 30px;">📋 Repair Center (Trung tâm sửa chữa điền)</div>
+      <div class="form-grid">
+        <div class="form-group"><label>TAC Issue No</label><input type="text" id="er_tacIssueNo"></div>
+        <div class="form-group"><label>Replaced / Repaired Board</label><input type="text" id="er_replacedRepairedBoard"></div>
+        <div class="form-group"><label>Warranty Label (Y/N)</label><input type="text" id="er_warrantyLabel"></div>
+        <div class="form-group"> <label>Test Failure Code</label> <input list="dl_tfc_rma" id="er_testFailureCode" placeholder="Type to search..."> </div>
+        <div class="form-group"><label>Actual Failure symptom</label><input type="text" id="er_actualFailureSymptom"></div>
+        <div class="form-group"><label>Received Date</label><input type="date" id="er_receivedDate"></div>
+        <div class="form-group"><label>Provide CID report date</label><input type="date" id="er_provideCidReportDate"></div>
+        <div class="form-group"><label>Incoming Visual Inspection</label><input type="text" id="er_incomingVisualInspection"></div>
+        <div class="form-group"><label>CID or not</label><input type="text" id="er_cidOrNot"></div>
+        <div class="form-group"><label>Ufi agrees to repair CID date</label><input type="date" id="er_ufiAgreesToRepairCidDate"></div>
+        <div class="form-group"><label>Due Date</label><input type="date" id="er_dueDate"></div>
+        <div class="form-group"><label>Pre-Test Start Date</label><input type="date" id="er_preTestStartDate"></div>
+        <div class="form-group"><label>Repairing Start Date</label><input type="date" id="er_repairingStartDate"></div>
+        <div class="form-group"><label>Full Function Test Start Date</label><input type="date" id="er_fullFunctionTestStartDate"></div>
+        <div class="form-group full-width"><label>Debug Action</label><textarea id="er_debugAction" class="textarea-large"></textarea></div>
+        <div class="form-group full-width"><label>Root Cause</label><textarea id="er_rmaRootCause" class="textarea-small"></textarea></div>
+        <div class="form-group"><label>Return to Factory Information</label><input type="text" id="er_returnToFactoryInformation"></div>
+        <div class="form-group"><label>Report FA Date</label><input type="date" id="er_reportFaDate"></div>
+        <div class="form-group"><label>Return to CUST Address</label><input type="text" id="er_returnToCustAddress"></div>
+        <div class="form-group"><label>Ship back date</label><input type="date" id="er_shipBackDate"></div>
+        <div class="form-group"><label>Repaired Return Tracking No</label><input type="text" id="er_repairedReturnTrackingNo"></div>
+        <div class="form-group"> <label>Repair/Rework</label> <select id="er_repairRework"> <option value="">-- Select --</option> <option value="Repair">Repair</option> <option value="Rework">Rework</option> </select> </div>
+        <div class="form-group"><label>TAT</label><input type="text" id="er_tat"></div>
+        <div class="form-group"><label>TAT-Adjustment</label><input type="text" id="er_tatAdjustment"></div>
+        <div class="form-group full-width"><label>TAT-Adjustment Reason</label><textarea id="er_tatAdjustmentReason" class="textarea-small"></textarea></div>
+      </div>
+      <div class="section-title" style="margin-top: 30px;">Closing & Responsibility (Đóng phiếu và trách nhiệm)</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Status</label><select id="er_status"></select></div>
+        <div class="form-group"><label id="lbl_er_operator">Operator</label><select id="er_operator"></select></div>
+        <div class="form-group"><label id="lbl_er_category">Category</label><select id="er_category" onchange="triggerCategoryCascade('er', true)"></select></div>
+        <div class="form-group"><label id="lbl_er_location">Location</label><select id="er_location"></select></div>
+        <div class="form-group"><label id="lbl_er_responsibility">Responsibility</label><select id="er_responsibility"></select></div>
+        <div class="form-group"><label id="lbl_er_finishedDate">Finished Date</label><input type="date" id="er_finishedDate"></div>
+        <div class="form-group"> <label id="lbl_er_defectCode">Defect code</label> <input list="dl_dfc_rma" id="er_defectCode" placeholder="Type to search..."> </div>
+        <div class="form-group"><label>Material Part Number</label><input type="text" id="er_materialPartNumber"></div>
+        <div class="form-group"><label>QTY</label><input type="text" id="er_qty"></div>
+        <div class="form-group"><label>Replaced Old SN</label><input type="text" id="er_replacedOldSn"></div>
+        <div class="form-group"><label>Replaced New SN</label><input type="text" id="er_replacedNewSn"></div>
+        <div class="form-group"> <label>Material Type</label> <select id="er_materialType"> <option value="">-- Select --</option> <option value="Repair">Repair</option> <option value="Rework">Rework</option> <option value="CID">CID</option> </select> </div>
+        <div class="form-group full-width"> <label>📎 Add Attachments <span id="er_attachment_link"></span></label> <input type="file" id="er_attachment" accept=".txt,.log,.zip,.rar,.jpg,.jpeg,.png,.pdf" multiple style="padding: 5px;"> </div>
+      </div>
+      <div class="button-area"> 
+        <button class="btn" style="background-color:#ff9800;" onclick="submitForm('edit-rma')">💾 Update MR</button> 
+        <button class="btn" style="background-color:#999; margin-left:10px;" onclick="cancelEdit(false)">🔙 Back</button> 
+        <div id="msg_er" style="margin-top:10px; font-weight:bold;"></div> 
+      </div>
+    </div>
+  </div>
+
+  <div id="page-mrpending" class="page">
+    <div class="container" style="max-width: 98%;">
+      <div class="section-title" style="margin-bottom: 10px;">⏳ MR Open Tickets (Phiếu MR chưa đóng)</div>
+      <div id="mrPendingSummaryContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 20px;"></div>
+      <div class="toolbar-box">
+        <label style="font-weight:bold;">Location:</label> 
+        <select id="mrPendingLocationFilter" onchange="loadMRPending()" style="padding:6px; border:1px solid #ccc; border-radius:4px; width:150px;">
+          <option value="">-- All --</option>
+        </select>
+        <label style="font-weight:bold; margin-left: 15px;">S/N:</label> 
+        <input type="text" id="mrPendingSnFilter" placeholder="Search S/N..." style="padding:6px; border:1px solid #ccc; border-radius:4px; width:150px;">
+        <button class="btn" style="padding: 8px 15px; margin:0; margin-left: 10px;" onclick="loadMRPending()">Search / Refresh</button>
+      </div>
+      <div id="mrPendingMsg" style="text-align:center; color:blue;">Loading... (Đang tải...)</div>
+      <div class="table-responsive">
+        <table id="mrPendingTable" style="display:none;">
+          <thead>
+            <tr> <th>Actions</th> <th>Location</th> <th>TAC Status</th> <th>S/N</th> <th>Model Name</th> <th>Part Number</th> <th style="min-width: 250px;">Failure Description</th> <th style="min-width: 250px;">Debug Action</th> <th style="min-width: 200px;">Root Cause</th> </tr>
+          </thead>
+          <tbody id="mrPendingTbody"></tbody> 
+        </table>
+      </div>
+      <div id="mrPendingPagination" class="pagination" style="display:none;"> 
+        <button id="btnMrPendingPrev" class="btn" onclick="prevMrPendingPage()">Previous</button> 
+        <span id="mrPendingPageInfo">Page 1 / 1</span> 
+        <button id="btnMrPendingNext" class="btn" onclick="nextMrPendingPage()">Next</button> 
+      </div>
+    </div>
+  </div>
+
+  <div id="page-mrsearch" class="page">
+    <div class="container" style="max-width: 98%;">
+      <div class="section-title">🔍 MR Search</div>
+      <div class="toolbar-box">
+        <label style="font-weight:bold;">RMA Location:</label> <select id="mrSearchLocationFilter" style="padding:6px; border:1px solid #ccc; border-radius:4px; width:120px;"><option value="">-- All --</option></select> <span style="border-left: 2px solid #ccc; height: 20px; margin: 0 10px;"></span>
+        <label style="font-weight:bold;">Request Date:</label> <input type="date" id="mrSearchReqStart"> ~ <input type="date" id="mrSearchReqEnd"> <span style="border-left: 2px solid #ccc; height: 20px; margin: 0 10px;"></span>
+        <label style="font-weight:bold;">TAC Status:</label> 
+<select id="mrSearchTacStatus" style="padding:6px; border:1px solid #ccc; border-radius:4px; width:140px;">
+  <option value="">-- All --</option>
+  <option value="In process">In process</option>
+  <option value="In process(Unit Received)">In process(Unit Received)</option>
+  <option value="In process(Pre-Test)">In process(Pre-Test)</option>
+  <option value="In process(Repairing)">In process(Repairing)</option>
+  <option value="In process(Full Function Test)">In process(Full Function Test)</option>
+  <option value="Repair Completed">Repair Completed</option>
+  <option value="Return to Factory">Return to Factory</option>
+  <option value="Deliver Completed">Deliver Completed</option>
+  <option value="Finish">Finish</option>
+</select>
+        <div style="flex-basis: 100%; height: 10px;"></div> 
+        <label style="font-weight:bold;">S/N:</label> <input type="text" id="mrSearchSn" placeholder="S/N" style="width: 130px;">
+        <label style="font-weight:bold; margin-left:15px;">Ufi RMA Case:</label> <input type="text" id="mrSearchUfiCase" placeholder="Case Number" style="width: 130px;">
+        <label style="font-weight:bold; margin-left:15px;">Model Name:</label> <input type="text" id="mrSearchModel" placeholder="Model Name" style="width: 130px;">
+        <label style="font-weight:bold; margin-left:15px;">Part Number:</label> <input type="text" id="mrSearchPartNo" placeholder="Part Number" style="width: 130px;">
+        <button class="btn" style="padding: 8px 25px; margin-left:15px;" onclick="runMRSearch()">Search</button> 
+      </div>
+      <div id="mrSearchMsg" style="text-align:center; color:blue;"></div>
+      <div class="table-responsive">
+        <table id="mrSearchTable" style="display:none;">
+          <thead>
+            <tr> <th>Actions</th> <th>Location</th> <th>TAC Status</th> <th>S/N</th> <th>Model Name</th> <th>Part Number</th> <th style="min-width: 250px;">Failure Description</th> <th style="min-width: 250px;">Debug Action</th> <th style="min-width: 200px;">Root Cause</th> </tr>
+          </thead>
+          <tbody id="mrSearchTbody"></tbody>
+        </table>
+      </div>
+      <div id="mrSearchPagination" class="pagination" style="display:none;"> 
+        <button id="btnMrSearchPrev" class="btn" onclick="prevMrSearchPage()">Previous</button> 
+        <span id="mrSearchPageInfo">Page 1 / 1</span> 
+        <button id="btnMrSearchNext" class="btn" onclick="nextMrSearchPage()">Next</button> 
+      </div>
+    </div>
+  </div>
+
+<script>
+    var mrPendingAllData = [], mrPendingPage = 1;
+    var mrSearchData = [], mrSearchPage = 1;
+    function handleExcelImport() {
+      var fileInput = document.getElementById('r_excel_import');
+      var file = fileInput.files[0];
+      if (!file) { alert("Choose an Excel file first. (Hãy chọn file Excel trước.)"); return; }
+      var msgEl = document.getElementById('msg_r_import');
+      msgEl.innerText = "Reading the file... (Đang đọc file...)";
+      msgEl.style.color = "blue";
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          var data = new Uint8Array(e.target.result);
+          var workbook = XLSX.read(data, {type: 'array', cellNF: true});
+          var allJsonData = [];
+          for (var s = 0; s < workbook.SheetNames.length; s++) {
+            var sheetName = workbook.SheetNames[s];
+            var worksheet = workbook.Sheets[sheetName];
+            Object.keys(worksheet).forEach(function(k) { var c = worksheet[k]; if (!c || c.t !== 'n') return; if (c.z && XLSX.SSF.is_date(c.z)) c.w = XLSX.SSF.format('yyyy/m/d', c.v); else if (/E\+/i.test(c.w || '')) c.w = String(c.v); });
+            var aoa = XLSX.utils.sheet_to_json(worksheet, {header: 1});
+            if (aoa.length === 0) continue; 
+            var headerRowIdx = 0;
+            if (aoa.length > 1) {
+               var score0 = 0, score1 = 0;
+               var testCols = ["S/N", "SN", "Model Name", "Location", "Part Number", "Request date", "Remark"];
+               var str0 = JSON.stringify(aoa[0] || []).replace(/\\[rn]/g, "").replace(/\s+/g, "").toLowerCase();
+               var str1 = JSON.stringify(aoa[1] || []).replace(/\\[rn]/g, "").replace(/\s+/g, "").toLowerCase();
+               
+               testCols.forEach(function(col) { 
+                 var c = col.replace(/\s+/g, "").toLowerCase();
+                 if (str0.indexOf(c) !== -1) score0++; 
+                 if (str1.indexOf(c) !== -1) score1++; 
+               });
+               if (score1 > score0) { headerRowIdx = 1; }
+            }
+            var sheetJson = XLSX.utils.sheet_to_json(worksheet, {raw: false, range: headerRowIdx, defval: ""});
+            allJsonData = allJsonData.concat(sheetJson);
+          }
+          if(allJsonData.length === 0) { msgEl.innerText = "❌ No usable data in any sheet. (Không có dữ liệu hợp lệ trong file.)"; msgEl.style.color = "red"; return; }
+          msgEl.innerText = "Uploading and matching, do not close the page... (Đang tải lên và đối chiếu, không đóng trang...)";
+          google.script.run.withSuccessHandler(function(res) {
+             msgEl.innerText = res;
+             msgEl.style.color = (res.indexOf('✅') !== -1) ? "green" : "red";
+             fileInput.value = ""; 
+          }).withFailureHandler(function(err) {
+             msgEl.innerText = "Import failed (Nạp thất bại): " + err.message;
+             msgEl.style.color = "red";
+          }).importMappedExcelData(allJsonData, currentAuthEmail, currentAuthPin);
+        } catch(err) {
+          msgEl.innerText = "❌ Cannot read the Excel file (Không đọc được file Excel): " + err.message;
+          msgEl.style.color = "red";
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function loadToEditRma(rowStr, sourcePage) {
+      lastPageBeforeEdit = sourcePage; var row = JSON.parse(decodeURIComponent(rowStr));
+      document.getElementById('nav-edit-rma').style.display = 'block'; switchPage('page-edit-rma', document.getElementById('nav-edit-rma'));
+      function setVal(id, val) { var el = document.getElementById(id); if (el) el.value = val || ''; }
+      setVal('er_rowIdx', row[68]); setVal('er_oem', row[0]); setVal('er_build', row[2]); setVal('er_sn', row[4]); setVal('er_responsibility', row[11]); setVal('er_status', row[12]); setVal('er_defectCode', row[18]);
+      setVal('er_partNumber', row[23]); setVal('er_kid', row[24]); setVal('er_subject', row[25]); setVal('er_priority', row[26]); setVal('er_assignee', row[27]); setVal('er_firmwareVersion', row[28]);
+      setVal('er_tacStatus', row[29]); setVal('er_aeFailureDuplication', row[30]); setVal('er_customerTicketNumber', row[31]); setVal('er_requestDate', parseSafeDateString(row[32])); setVal('er_rmaNo', row[33]); setVal('er_ufiRmaCaseNumber', row[34]); setVal('er_inOutWarranty', row[35]); setVal('er_customerReturnTrackingNo', row[36]); setVal('er_rmaFailureDescription', row[37]); setVal('er_crmRemark', row[38]);
+      setVal('er_warrantyLabel', row[39]); setVal('er_actualFailureSymptom', row[40]); setVal('er_receivedDate', parseSafeDateString(row[41])); setVal('er_provideCidReportDate', parseSafeDateString(row[42])); setVal('er_incomingVisualInspection', row[43]); setVal('er_cidOrNot', row[44]); setVal('er_ufiAgreesToRepairCidDate', parseSafeDateString(row[45])); setVal('er_dueDate', parseSafeDateString(row[46])); setVal('er_preTestStartDate', parseSafeDateString(row[47])); setVal('er_repairingStartDate', parseSafeDateString(row[48]));
+      setVal('er_fullFunctionTestStartDate', parseSafeDateString(row[49])); setVal('er_debugAction', row[50]); setVal('er_rmaRootCause', row[51]); setVal('er_returnToFactoryInformation', row[52]); setVal('er_reportFaDate', parseSafeDateString(row[53])); setVal('er_returnToCustAddress', row[54]); setVal('er_shipBackDate', parseSafeDateString(row[55])); setVal('er_repairedReturnTrackingNo', row[56]); setVal('er_repairRework', row[57]); setVal('er_tat', row[58]);
+      setVal('er_tatAdjustment', row[59]); setVal('er_tatAdjustmentReason', row[60]); setVal('er_tacIssueNo', row[61]); setVal('er_replacedRepairedBoard', row[62]); setVal('er_materialPartNumber', row[63]); setVal('er_qty', row[64]); setVal('er_replacedOldSn', row[65]); setVal('er_replacedNewSn', row[66]); setVal('er_materialType', row[67]); setVal('er_testFailureCode', row[7]); setVal('er_finishedDate', parseSafeDateString(row[13]));
+      
+     triggerOemCascade('er', true, function() { 
+  setVal('er_projectName', String(row[1] || '').trim()); 
+  setVal('er_operator', String(row[14] || '').trim()); 
+});
+      setVal('er_category', row[15]); triggerCategoryCascade('er', true, function() { setVal('er_location', row[16]); });
+      var attachUrlStr = row[22] || ''; setVal('er_existingAttachment', attachUrlStr); var linkSpan = document.getElementById('er_attachment_link');
+      if (linkSpan) { if (attachUrlStr) { var urls = attachUrlStr.match(/https?:\/\/[^\s,]+/g) || []; linkSpan.innerHTML = urls.map((u, i) => '(<a href="'+escHtml(u)+'" target="_blank" style="color:blue;">File '+(i+1)+'</a>)').join(' '); } else { linkSpan.innerHTML = '(no files)'; } }
+      setVal('er_attachment', '');
+      keepStoredOptions([['er_build', row[2]], ['er_responsibility', row[11]], ['er_status', row[12]], ['er_operator', row[14]], ['er_category', row[15]], ['er_location', row[16]], ['er_tacStatus', row[29]], ['er_inOutWarranty', row[35]], ['er_repairRework', row[57]], ['er_materialType', row[67]]]);
+      refreshAllGuideHints();
+    }
+
+    function loadMRPending() {
+      document.getElementById('mrPendingTable').style.display = 'none'; document.getElementById('mrPendingPagination').style.display = 'none'; document.getElementById('mrPendingMsg').innerText = "Loading... (Đang tải...)";
+      var filters = { loc: document.getElementById('mrPendingLocationFilter').value, sn: document.getElementById('mrPendingSnFilter') ? document.getElementById('mrPendingSnFilter').value.trim() : "" };
+      google.script.run.withSuccessHandler(data => { 
+        if(data.length > 0) data.shift(); mrPendingAllData = data; mrPendingPage = 1;
+        renderMRPendingSummary(); renderMRPendingTable();
+      }).getMRPendingRecords(filters);
+    }
+
+    function renderMRPendingSummary() {
+      var summary = {};
+      for (var i = 0; i < mrPendingAllData.length; i++) { var r = mrPendingAllData[i]; var oem = r[0] || "Unknown Location"; if (!summary[oem]) summary[oem] = 0; summary[oem]++; }
+      var container = document.getElementById('mrPendingSummaryContainer'); if (!container) return; container.innerHTML = ''; var oems = Object.keys(summary).sort();
+      if (oems.length === 0) { container.style.display = 'none'; return; }
+      container.style.display = 'grid';
+      oems.forEach(oem => {
+        var card = document.createElement('div'); card.className = 'summary-card'; var total = summary[oem];
+        var html = '<div class="summary-title"><span>🏭 ' + escHtml(oem) + ' (MR WIP)</span></div>';
+        html += '<div class="summary-item"><span style="font-weight:bold; color:#000;">Total open</span><span class="summary-count" style="color:#000; background:#ffebee;">' + total + ' units</span></div>';
+        card.innerHTML = html; container.appendChild(card);
+      });
+    }
+
+    function renderMRPendingTable() {
+      document.getElementById('mrPendingMsg').innerText = ""; document.getElementById('mrPendingTable').style.display = 'table';
+      var tb = document.getElementById('mrPendingTbody'); 
+      if (mrPendingAllData.length === 0) { tb.innerHTML = '<tr><td colspan="9" style="text-align:center; color:red; padding: 20px;">No open MR records (Không có phiếu MR chưa đóng)</td></tr>'; document.getElementById('mrPendingPagination').style.display = 'none'; return; }
+      var totalPages = Math.ceil(mrPendingAllData.length / rowsPerPage) || 1, startIdx = (mrPendingPage - 1) * rowsPerPage, endIdx = Math.min(startIdx + rowsPerPage, mrPendingAllData.length);
+      var htmlStr = "";
+      for (var i = startIdx; i < endIdx; i++) {
+        var r = mrPendingAllData[i], rowStr = encodeURIComponent(JSON.stringify(r)).replace(/'/g, "%27");
+        var editBtnHtml = isUserEditor ? '<button class="btn-edit" onclick="loadToEditRma(\'' + rowStr + '\', \'page-mrpending\')">✏️ Review / Edit</button>' : '';
+        var failureDesc = '<div class="scroll-cell">' + renderHtmlCell(r[37]) + '</div>', debugAction = '<div class="scroll-cell">' + renderHtmlCell(r[50]) + '</div>', rootCause = '<div class="scroll-cell">' + renderHtmlCell(r[51]) + '</div>';
+        htmlStr += '<tr><td>' + editBtnHtml + '</td><td>' + escHtml(r[0]) + '</td><td style="color:red; font-weight:bold;">' + escHtml(r[29]) + '</td><td>' + escHtml(r[4]) + '</td><td>' + escHtml(r[1]) + '</td><td>' + escHtml(r[23]) + '</td><td>' + failureDesc + '</td><td>' + debugAction + '</td><td>' + rootCause + '</td></tr>';
+      }
+      tb.innerHTML = htmlStr; document.getElementById('mrPendingPageInfo').innerText = "Page " + mrPendingPage + " / " + totalPages + "";
+      document.getElementById('mrPendingPagination').style.display = (mrPendingAllData.length > rowsPerPage) ? "flex" : "none"; document.getElementById('btnMrPendingPrev').disabled = (mrPendingPage === 1); document.getElementById('btnMrPendingNext').disabled = (mrPendingPage === totalPages);
+    }
+    
+    function prevMrPendingPage() { if (mrPendingPage > 1) { mrPendingPage--; renderMRPendingTable(); } }
+    function nextMrPendingPage() { var tp = Math.ceil(mrPendingAllData.length / rowsPerPage); if (mrPendingPage < tp) { mrPendingPage++; renderMRPendingTable(); } }
+
+    function runMRSearch() {
+      var filters = { loc: document.getElementById('mrSearchLocationFilter').value, reqStart: document.getElementById('mrSearchReqStart').value, reqEnd: document.getElementById('mrSearchReqEnd').value, tacStatus: document.getElementById('mrSearchTacStatus').value.trim(), sn: document.getElementById('mrSearchSn').value.trim(), ufiCase: document.getElementById('mrSearchUfiCase').value.trim(), model: document.getElementById('mrSearchModel').value.trim(), partNo: document.getElementById('mrSearchPartNo').value.trim() };
+      document.getElementById('mrSearchTable').style.display = 'none'; document.getElementById('mrSearchPagination').style.display = 'none'; document.getElementById('mrSearchMsg').innerText = "Searching... (Đang tìm...)";
+      google.script.run.withFailureHandler(err => { document.getElementById('mrSearchMsg').innerHTML = "<span style='color:red;'>Error (Lỗi): " + err.message + "</span>"; }).withSuccessHandler(data => { 
+          if(data.length === 0) { document.getElementById('mrSearchMsg').innerHTML = "<span style='color:red;'>No matching records (Không tìm thấy phiếu phù hợp)</span>"; return; } 
+          document.getElementById('mrSearchMsg').innerText = "Records found (Số phiếu tìm thấy): " + data.length + ""; mrSearchData = data; mrSearchPage = 1; 
+          renderMRSearchTable();
+      }).searchMRRecords(filters);
+    }
+
+    function renderMRSearchTable() {
+      document.getElementById('mrSearchTable').style.display = 'table'; var tb = document.getElementById('mrSearchTbody'); tb.innerHTML = '';
+      var totalPages = Math.ceil(mrSearchData.length / rowsPerPage) || 1, startIdx = (mrSearchPage - 1) * rowsPerPage, endIdx = Math.min(startIdx + rowsPerPage, mrSearchData.length);
+      for (var i = startIdx; i < endIdx; i++) {
+        var r = mrSearchData[i], rowStr = encodeURIComponent(JSON.stringify(r)).replace(/'/g, "%27");
+        var editBtnHtml = isUserEditor ? '<button class="btn-edit" onclick="loadToEditRma(\''+rowStr+'\', \'page-mrsearch\')">✏️ Edit</button>' : '';
+        var failureDesc = '<div class="scroll-cell">' + renderHtmlCell(r[37]) + '</div>', debugAction = '<div class="scroll-cell">' + renderHtmlCell(r[50]) + '</div>', rootCause = '<div class="scroll-cell">' + renderHtmlCell(r[51]) + '</div>';
+        var tr = document.createElement('tr'); tr.innerHTML = '<td>' + editBtnHtml + '</td><td>' + escHtml(r[0]) + '</td><td style="color:red; font-weight:bold;">' + escHtml(r[29]) + '</td><td>' + escHtml(r[4]) + '</td><td>' + escHtml(r[1]) + '</td><td>' + escHtml(r[23]) + '</td><td>' + failureDesc + '</td><td>' + debugAction + '</td><td>' + rootCause + '</td>';
+        tb.appendChild(tr);
+      }
+      document.getElementById('mrSearchPageInfo').innerText = "Page " + mrSearchPage + " / " + totalPages + "";
+      document.getElementById('mrSearchPagination').style.display = (mrSearchData.length > rowsPerPage) ? "flex" : "none"; document.getElementById('btnMrSearchPrev').disabled = (mrSearchPage === 1); document.getElementById('btnMrSearchNext').disabled = (mrSearchPage === totalPages);
+    }
+    
+    function prevMrSearchPage() { if (mrSearchPage > 1) { mrSearchPage--; renderMRSearchTable(); } }
+    function nextMrSearchPage() { var tp = Math.ceil(mrSearchData.length / rowsPerPage); if (mrSearchPage < tp) { mrSearchPage++; renderMRSearchTable(); } }
+</script>
