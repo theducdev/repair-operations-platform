@@ -33,7 +33,7 @@ test('lists are stored trimmed, without repeats, and read back', () => {
   const r = save([group('CTU', { to: [' a@x.co ', 'A@x.co', ''], cc: ['a@x.co', 'b@x.co'], daily: false })]);
   assert.equal(r.ok, true);
   assert.deepEqual(app.call('getMailSettings', su).groups, [{ name: 'CTU', to: ['a@x.co'], cc: ['b@x.co'], daily: false, code: true }]);
-  assert.deepEqual(r.knownFactories, ['DCN', 'CBT', 'CTU']);
+  assert.deepEqual(r.knownFactories, ['FVN-DCN', 'CBT', 'CTU']);
 });
 
 test('lists over the 9KB property limit give a clear error', () => {
@@ -73,7 +73,7 @@ test('High WIP warning appears above 30 machines only', () => {
   wip(app, 31);
   const high = send();
   assert.doesNotMatch(normal.subject + normal.htmlBody, /High WIP/);
-  assert.match(high.subject, /\[DCN\] Daily Repair Report \(Báo cáo sửa chữa hằng ngày\) - High WIP/);
+  assert.match(high.subject, /\[FVN-DCN\] Daily Repair Report \(Báo cáo sửa chữa hằng ngày\) - High WIP/);
   assert.match(high.htmlBody, /High WIP: 31/);
   assert.equal(high.to, su.userEmail);
   assert.deepEqual(Object.keys(high.inlineImages).sort(), ['board', 'machine']);

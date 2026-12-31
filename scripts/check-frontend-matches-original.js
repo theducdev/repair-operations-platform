@@ -19,7 +19,7 @@ const text = Object.keys(out.files).map((n) => out.files[n]).join('\n');
 const expected = Object.keys(out.files);
 check('gas/*.html equals original + translation + intentional changes', expected
   .filter((n) => !fs.existsSync(path.join(gas, n + '.html')) || read(n + '.html') !== out.files[n].replace(/\r/g, ''))
-  .concat(fs.readdirSync(gas).filter((f) => f.endsWith('.html')).map((f) => f.slice(0, -5)).filter((n) => !expected.includes(n) && n !== 'script-tooltips')));
+  .concat(fs.readdirSync(gas).filter((f) => f.endsWith('.html')).map((f) => f.slice(0, -5)).filter((n) => !expected.includes(n) && !['script-tooltips', 'page-master-data'].includes(n))));
 
 // 2. Each changed line contained text to translate, or is in the intentional list.
 const intended = new Set(out.log.filter((x) => !x.inserted).map((x) => x.line));
@@ -34,7 +34,7 @@ const operators = new Set(JSON.parse(fs.readFileSync(path.join(root, 'tests/fixt
 const han = [];
 fs.readdirSync(gas).filter((f) => /\.(gs|html)$/.test(f) && f !== 'legacy-value-map.gs').forEach((f) => {
   read(f).split('\n').forEach((l, i) => {
-    let rest = l;
+    let rest = f === 'index.html' ? l.replace('維修作業整合平台', '') : l;
     if (f === 'seed-menu.gs') operators.forEach((n) => { rest = rest.split(n).join(''); });
     if (HAN.test(rest)) han.push(f + ':' + (i + 1) + ' ' + l.trim().slice(0, 100));
   });
@@ -57,12 +57,12 @@ check('CSS differs only in the title font', cssDiff.filter((i) => i + 8 !== 22).
 const noCode = (html) => html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/g, '');
 const attr = (tag, name) => (new RegExp('\\s' + name + '="([^"]*)"').exec(tag) || ['', ''])[1];
 const tree = (html) => (noCode(html).match(/<\/?[a-zA-Z][^>]*>/g) || []).map((t) => (/^<\/?\w+/.exec(t)[0] + '#' + attr(t, 'id') + '.' + attr(t, 'class')).toLowerCase());
-const added = new Set(['nav-rma', 'nav-mrpending', 'nav-mrsearch', 'nav-edit-rma']);
+const added = new Set(['nav-rma', 'nav-mrpending', 'nav-mrsearch', 'nav-edit-rma', 'nav-master-data']);
 const resolve = (html) => html.replace(/<\?!= include\('([^']+)'\); \?>/g, (m, n) => (out.files[n] === undefined ? '' : out.files[n]));
 const flat = resolve(out.files.index).replace(/[ \t]*<button id="(nav-[\w-]+)"[\s\S]*?<\/button>\n?/g, (m, id) => (added.has(id) ? '' : m));
-const a = tree(out.original.join('\n')), b = tree(flat), treeDiff = [];
+const a = tree(out.original.join('\n')), b = tree(flat.replace(/<datalist id="[fe]MasterSkuOptions"><\/datalist>/g, '')), treeDiff = [];
 for (let i = 0; i < Math.max(a.length, b.length) && treeDiff.length < 5; i++) if (a[i] !== b[i]) treeDiff.push(i + ': ' + a[i] + ' / ' + b[i]);
-check('element tree (' + a.length + ' tags) equals the original except 4 RMA buttons', treeDiff);
+check('element tree (' + a.length + ' tags) equals the original except added navigation and SKU suggestions', treeDiff);
 
 // 6. Every short label has a Vietnamese tooltip.
 const box = vm.createContext({ document: { addEventListener() {}, body: null } });

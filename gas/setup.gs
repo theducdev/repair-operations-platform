@@ -6,7 +6,7 @@ function setupSystem() {
   const book = SpreadsheetApp.create('Repair Operations Integration Platform - Database');
   try {
     fillNewBook_(book, owner, pin);
-    prop_('MAIL_GROUPS', JSON.stringify(['DCN', 'CBT'].map(function(name) {
+    prop_('MAIL_GROUPS', JSON.stringify([SITE_FVN_DCN, 'CBT'].map(function(name) {
       return { name: name, to: [], cc: [], daily: true, code: true };
     })));
     prop_('CODE_DIGEST_SINCE', now_());
@@ -45,6 +45,44 @@ function fillNewBook_(book, owner, pin) {
   const permission = book.getSheetByName(SHEET.permission);
   permission.getRange(1, 1, permission.getMaxRows(), PERMISSION_HEADERS.length).setNumberFormat('@');
   book.deleteSheet(first);
+}
+
+/** Run in the Apps Script editor as owner. New passcodes appear only in Permission. */
+function provisionNexthopAccounts() {
+  requireOwnerOrTrigger_();
+  const accounts = [
+    ['Lctepisod2@gmail.com', 'Superuser'],
+    ['fvn.nexthop.share@gmail.com', 'Editor']
+  ];
+  return withLock_(function() {
+    const sheet = sheet_(SHEET.permission), rows = readRows_(SHEET.permission, 3);
+    const isAccount = function(row, email) { return row[0].trim().toLowerCase() === email.toLowerCase(); };
+    const next = rows.filter(function(row) {
+      return !accounts.some(function(account) { return isAccount(row, account[0]); });
+    });
+    accounts.forEach(function(account) {
+      const existing = rows.find(function(row) { return isAccount(row, account[0]) && row[2].trim(); });
+      const pin = existing ? existing[2] : Utilities.getUuid().replace(/-/g, '');
+      next.push(account.concat(pin));
+    });
+    while (next.length < rows.length) next.push(['', '', '']);
+    writeRows_(sheet, 2, next);
+    return accounts.map(function(account) { return { email: account[0], role: account[1] }; });
+  });
+}
+
+/** Run from the Apps Script editor with an account that can share the runtime files. */
+function grantNexthopRuntimeAccess() {
+  requireOwnerOrTrigger_();
+  if (Session.getEffectiveUser().getEmail().toLowerCase() !== 'ductedux@gmail.com') {
+    throw new Error('Run this function from the Duc Tedux account.');
+  }
+  const email = 'lctepisod2@gmail.com';
+  const book = book_();
+  DriveApp.getFileById(book.getId()).addEditor(email);
+  const folders = ['Attachments', 'Guide Images'].filter(function(name) { return prop_('FOLDER_' + name); });
+  folders.forEach(function(name) { DriveApp.getFolderById(prop_('FOLDER_' + name)).addEditor(email); });
+  console.log('Granted Spreadsheet and Drive editor access to ' + email + '. Folders: ' + folders.join(', '));
 }
 
 /** Copies one article image into the owner's Drive. An image that cannot be copied keeps its old link. */

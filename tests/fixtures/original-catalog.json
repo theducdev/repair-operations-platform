@@ -2715,7 +2715,7 @@
    "Check BMC version",
    "BMC FW check fail",
    "",
-   "ufi-bmc-diag --all\nipmitool raw 0x32 0x8f 0x8 0x2\nipmitool bmc info | grep \"Firmware Revision\"\nsh ufi-bmc-diag --fw\nipmitool -H 169.254.0.17 -U ufispace -P ufispace -I lanplus mc info",
+   "ufi-bmc-diag --all\nipmitool raw 0x32 0x8f 0x8 0x2\nipmitool bmc info | grep \"Firmware Revision\"\nsh ufi-bmc-diag --fw\nipmitool -H 169.254.0.17 -U ufispace -a -I lanplus mc info",
    "【C01-0001】Check BMC version-BMC FW check fail",
    "BMC FW異常",
    "error\nBMC firmware && need\nBMC image && need\nCheck BMC version && Unable to send RAW command\nBMC version && fail\nBMC version && check firmware revision && expected\nFW_TEST && FAIL"
@@ -4611,7 +4611,7 @@
    "Common",
    "RTCRST ERROR",
    "",
-   "ipmitool raw 0x3c 0x26 0x2 0x0a\nipmitool raw 0x3c 0x24 0x1 0x0\nreboot\nipmitool power cycle\npoweroff\nipmitool -H 127.0.0.1 -U admin -P admin power cycle",
+   "ipmitool raw 0x3c 0x26 0x2 0x0a\nipmitool raw 0x3c 0x24 0x1 0x0\nreboot\nipmitool power cycle\npoweroff\nipmitool -H 127.0.0.1 -U admin -a power cycle",
    "【N01-0006】Common-RTCRST ERROR",
    "RTCRST (Real-Time Clock Reset) 異常",
    "ERROR && RTCRST\nRTCRST && fail"
@@ -4623,7 +4623,7 @@
    "Common",
    "bmc self test timeout(fail)",
    "",
-   "ipmitool raw 0x3c 0x26 0x2 0x0a\nipmitool raw 0x3c 0x24 0x1 0x0\nreboot\nipmitool power cycle\npoweroff\nipmitool -H 127.0.0.1 -U admin -P admin power cycle",
+   "ipmitool raw 0x3c 0x26 0x2 0x0a\nipmitool raw 0x3c 0x24 0x1 0x0\nreboot\nipmitool power cycle\npoweroff\nipmitool -H 127.0.0.1 -U admin -a power cycle",
    "【N01-0007】Common-bmc self test timeout(fail)",
    "BMC自我測試異常",
    "BMC self test . . . . . . . . ."
@@ -4647,7 +4647,7 @@
    "Common",
    "power cycle fail",
    "",
-   "ipmitool raw 0x3c 0x26 0x2 0x0a\nipmitool raw 0x3c 0x24 0x1 0x0\nreboot\nipmitool power cycle\npoweroff\nipmitool -H 127.0.0.1 -U admin -P admin power cycle",
+   "ipmitool raw 0x3c 0x26 0x2 0x0a\nipmitool raw 0x3c 0x24 0x1 0x0\nreboot\nipmitool power cycle\npoweroff\nipmitool -H 127.0.0.1 -U admin -a power cycle",
    "【N01-0009】Common-power cycle fail",
    "系統啟動失敗",
    "timeout"
@@ -4683,7 +4683,7 @@
    "Common",
    "Bootup Fail-can not enter GRUB",
    "",
-   "ipmitool raw 0x3c 0x26 0x2 0x0a\nipmitool raw 0x3c 0x24 0x1 0x0\nreboot\nipmitool power cycle\npoweroff\nipmitool -H 127.0.0.1 -U admin -P admin power cycle",
+   "ipmitool raw 0x3c 0x26 0x2 0x0a\nipmitool raw 0x3c 0x24 0x1 0x0\nreboot\nipmitool power cycle\npoweroff\nipmitool -H 127.0.0.1 -U admin -a power cycle",
    "【N01-0012】Common-Bootup Fail-can not enter GRUB",
    "系統重啟無法進入GRUB系統",
    "ALERT! UUID=0809578c-aaae-4b34-856c-611db03c49ec does not exist.  Dropping to a shell!\n!Welcome to GRUB"
@@ -4707,7 +4707,7 @@
    "Common",
    "OP2_SIGDET fail",
    "",
-   "ipmitool raw 0x3c 0x26 0x2 0x0a\nipmitool raw 0x3c 0x24 0x1 0x0\nreboot\nipmitool power cycle\npoweroff\nipmitool -H 127.0.0.1 -U admin -P admin power cycle",
+   "ipmitool raw 0x3c 0x26 0x2 0x0a\nipmitool raw 0x3c 0x24 0x1 0x0\nreboot\nipmitool power cycle\npoweroff\nipmitool -H 127.0.0.1 -U admin -a power cycle",
    "【N01-0014】Common-OP2_SIGDET fail",
    "執行OP2訊號偵測異常",
    "OP2_SIGDET && abort && fail\nConfigure SIGDET for OP2 && fail\ncontroller DIDVID mismatch\nmdio_init fail\nEFI_DEVICE_ERROR\nfail to get SIGDET\nOP2_SIGDET && value=0x0000\nOP2_SIGDET && device missing\nDetect OP2 PCIe device fail"
@@ -5079,7 +5079,7 @@
    "Common",
    "RTC_write_fail",
    "",
-   "ipmitool raw 0x3c 0x26 0x2 0x0a\nipmitool raw 0x3c 0x24 0x1 0x0\nreboot\nipmitool power cycle\npoweroff\nipmitool -H 127.0.0.1 -U admin -P admin power cycle",
+   "ipmitool raw 0x3c 0x26 0x2 0x0a\nipmitool raw 0x3c 0x24 0x1 0x0\nreboot\nipmitool power cycle\npoweroff\nipmitool -H 127.0.0.1 -U admin -a power cycle",
    "【N01-0045】Common-RTC_write_fail",
    "RTC寫入失敗",
    "RTC write && failed"
@@ -5571,7 +5571,7 @@
    "Common",
    "the string boot on spi 0 Count FAIL",
    "",
-   "ipmitool raw 0x3c 0x26 0x2 0x0a\nipmitool raw 0x3c 0x24 0x1 0x0\nreboot\nipmitool power cycle\npoweroff\nipmitool -H 127.0.0.1 -U admin -P admin power cycle",
+   "ipmitool raw 0x3c 0x26 0x2 0x0a\nipmitool raw 0x3c 0x24 0x1 0x0\nreboot\nipmitool power cycle\npoweroff\nipmitool -H 127.0.0.1 -U admin -a power cycle",
    "【N01-0086】Common-the string boot on spi 0 Count FAIL",
    "發生boot on spi 0次數異常",
    "SPI 0 only"
@@ -5775,7 +5775,7 @@
    "Common",
    "show \"grub>\" while power on",
    "",
-   "ipmitool raw 0x3c 0x26 0x2 0x0a\nipmitool raw 0x3c 0x24 0x1 0x0\nreboot\nipmitool power cycle\npoweroff\nipmitool -H 127.0.0.1 -U admin -P admin power cycle",
+   "ipmitool raw 0x3c 0x26 0x2 0x0a\nipmitool raw 0x3c 0x24 0x1 0x0\nreboot\nipmitool power cycle\npoweroff\nipmitool -H 127.0.0.1 -U admin -a power cycle",
    "【N01-0103】Common-show \"grub>\" while power on",
    "開機時顯示grub>",
    "grub>"
@@ -6039,7 +6039,7 @@
    "Common",
    "BIOS boot up from SPI 1",
    "",
-   "ipmitool raw 0x3c 0x26 0x2 0x0a\nipmitool raw 0x3c 0x24 0x1 0x0\nreboot\nipmitool power cycle\npoweroff\nipmitool -H 127.0.0.1 -U admin -P admin power cycle",
+   "ipmitool raw 0x3c 0x26 0x2 0x0a\nipmitool raw 0x3c 0x24 0x1 0x0\nreboot\nipmitool power cycle\npoweroff\nipmitool -H 127.0.0.1 -U admin -a power cycle",
    "【N01-0125】Common-BIOS boot up from SPI 1",
    "由SPI1啟動",
    "BIOS boot up from SPI 1"
@@ -6279,7 +6279,7 @@
    "Upgrade KR",
    "timeout(fail)",
    "",
-   "get /WB/NCP3/LBG_B2_Backplane_4x10G_NCSI_5p50_8000362C.bin\nipmitool power cycle\nipmitool -H 127.0.0.1 -U admin -P admin power cycle",
+   "get /WB/NCP3/LBG_B2_Backplane_4x10G_NCSI_5p50_8000362C.bin\nipmitool power cycle\nipmitool -H 127.0.0.1 -U admin -a power cycle",
    "【U01-0001】Upgrade KR-timeout(fail)",
    "更新KR時超時(異常)",
    "timeout\ntimed out"

@@ -3,14 +3,14 @@
       <div class="toolbar-box" style="justify-content: flex-start; background: #e3f2fd; border-left: 5px solid #1976d2; margin-bottom: 20px;">
         <label style="font-weight:bold; font-size:16px; margin-right: 15px; color:#0d47a1;">Repair Type:</label>
         <label style="margin-right:15px; cursor:pointer; font-size:15px;"> <input type="radio" name="f_repairType" value="machine" onclick="toggleRepairType('f')" checked> Machine Repair </label>
-        <label style="cursor:pointer; font-size:15px;"> <input type="radio" name="f_repairType" value="board" onclick="toggleRepairType('f')"> Board Repair </label>
+        <label style="cursor:pointer; font-size:15px;"> <input type="radio" name="f_repairType" value="board" onclick="toggleRepairType('f')"> PCBA Repair </label>
       </div>
       <div class="section-title">New Repair Ticket - Basic Info (Tạo phiếu sửa chữa - Thông tin cơ bản)</div>
       <div class="form-grid" id="grid_f_basic">
         <div class="form-group" id="fg_f_oem"><label class="required">CM Site</label><input list="dl_f_oem" id="f_oem" placeholder="Select or type..." onchange="triggerOemCascade('f')"><datalist id="dl_f_oem"></datalist></div>
         <div class="form-group" id="fg_f_projectName"><label class="required">Model Name</label><input list="dl_f_projectName" id="f_projectName" placeholder="Select or type..."><datalist id="dl_f_projectName"></datalist></div>
         <div class="form-group" id="fg_f_build"><label class="required">Build</label><select id="f_build"></select></div>
-        <div class="form-group"><label class="required">SKU NO.</label><input type="text" id="f_skuNo"></div>
+        <div class="form-group"><label class="required">SKU NO.</label><input list="fMasterSkuOptions" type="text" id="f_skuNo"></div>
         <div class="form-group"><label class="required">SN (separate several with ,)</label><input type="text" id="f_sn" placeholder="e.g. 123456, 789012"></div>
         <div class="form-group"><label class="required">Failure Station</label><select id="f_failureStation"></select></div>
         <div class="form-group"><label class="required">Failure date</label><input type="date" id="f_failureDate" onchange="calcDay('f')"></div>
@@ -43,7 +43,7 @@
       <div class="toolbar-box" style="justify-content: flex-start; background: #fff3e0; border-left: 5px solid #ff9800; margin-bottom: 20px;">
         <label style="font-weight:bold; font-size:16px; margin-right: 15px; color:#e65100;">Repair Type:</label>
         <label style="margin-right:15px; cursor:pointer; font-size:15px;"> <input type="radio" name="e_repairType" value="machine" onclick="toggleRepairType('e')" checked> Machine Repair </label>
-        <label style="cursor:pointer; font-size:15px;"> <input type="radio" name="e_repairType" value="board" onclick="toggleRepairType('e')"> Board Repair </label>
+        <label style="cursor:pointer; font-size:15px;"> <input type="radio" name="e_repairType" value="board" onclick="toggleRepairType('e')"> PCBA Repair </label>
       </div>
       <input type="hidden" id="e_rowIdx"> <input type="hidden" id="e_sheetName"> <input type="hidden" id="e_existingAttachment"> 
       <div class="section-title">Ticket Basic Info (Thông tin cơ bản của phiếu)</div>
@@ -51,7 +51,7 @@
         <div class="form-group" id="fg_e_oem"><label class="required">Location</label><input list="dl_e_oem" id="e_oem" placeholder="Select or type..." onchange="triggerOemCascade('e', true)"><datalist id="dl_e_oem"></datalist></div>
         <div class="form-group" id="fg_e_projectName"><label class="required">Model Name</label><input list="dl_e_projectName" id="e_projectName" placeholder="Select or type..."><datalist id="dl_e_projectName"></datalist></div>
         <div class="form-group" id="fg_e_build"><label class="required">Build</label><select id="e_build"></select></div>
-        <div class="form-group"><label class="required">SKU NO.</label><input type="text" id="e_skuNo"></div>
+        <div class="form-group"><label class="required">SKU NO.</label><input list="eMasterSkuOptions" type="text" id="e_skuNo"></div>
         <div class="form-group"><label class="required">SN (separate several with ,)</label><input type="text" id="e_sn" placeholder="example: 123456, 789012"></div>
         <div class="form-group"><label class="required">Failure Station</label><select id="e_failureStation"></select></div>
         <div class="form-group"><label class="required">Failure date</label><input type="date" id="e_failureDate" onchange="calcDay('e')"></div>
@@ -170,6 +170,7 @@
     if(proj.indexOf(oldProj) !== -1) document.getElementById(prefix+'_projectName').value = oldProj;
     if(oper.indexOf(oldOper) !== -1) document.getElementById(prefix+'_operator').value = oldOper; 
   }
+  if (prefix === 'f' || prefix === 'e') refreshSkuSuggestions(prefix);
   if(typeof callback === 'function') callback();
 }
     
@@ -207,7 +208,7 @@
       var repairTypeString = "";
       if (type !== 'rma' && type !== 'edit-rma') {
         var isBoard = false; var repairTypeEl = document.querySelector('input[name="' + p + '_repairType"]:checked');
-        if (repairTypeEl) { repairTypeString = (repairTypeEl.value === 'board') ? 'Board Repair' : 'Machine Repair'; if (repairTypeEl.value === 'board') isBoard = true; }
+        if (repairTypeEl) { repairTypeString = (repairTypeEl.value === 'board') ? 'PCBA Repair' : 'Machine Repair'; if (repairTypeEl.value === 'board') isBoard = true; }
         if (isBoard) { var pNameEl = document.getElementById(p+'_projectName'); if(pNameEl) pNameEl.value = ''; var pBldEl = document.getElementById(p+'_build'); if(pBldEl) pBldEl.value = ''; var pLocEl = document.getElementById(p+'_location'); if(pLocEl) pLocEl.value = ''; var pRespEl = document.getElementById(p+'_responsibility'); if(pRespEl) pRespEl.value = ''; }
         var baseReq = ['oem', 'skuNo', 'sn', 'failureStation', 'failureDate', 'testFailureCode', 'failureLog', 'action', 'status'];
         if (!isBoard) { baseReq.push('projectName', 'build'); }
@@ -305,12 +306,13 @@
       calcDay('e'); document.getElementById('e_failureLog').value = row[8] || ''; document.getElementById('e_action').value = row[9] || '';
       var repairTypeStr = row[23] || ''; var isBoardRepair = (!row[1] && !row[2] && !row[16]);
       var radMachine = document.querySelector('input[name="e_repairType"][value="machine"]'), radBoard = document.querySelector('input[name="e_repairType"][value="board"]');
-      if (repairTypeStr.indexOf('Board') !== -1 && radBoard) { radBoard.checked = true; } else if (repairTypeStr.indexOf('Machine') !== -1 && radMachine) { radMachine.checked = true; } else { if (isBoardRepair && radBoard) radBoard.checked = true; else if (radMachine) radMachine.checked = true; }
+      if (/(?:Board|PCBA)/i.test(repairTypeStr) && radBoard) { radBoard.checked = true; } else if (repairTypeStr.indexOf('Machine') !== -1 && radMachine) { radMachine.checked = true; } else { if (isBoardRepair && radBoard) radBoard.checked = true; else if (radMachine) radMachine.checked = true; }
       toggleRepairType('e');
       var attachUrlStr = row[22] || ''; document.getElementById('e_existingAttachment').value = attachUrlStr; var linkSpan = document.getElementById('e_attachment_link');
       if (attachUrlStr) { var urls = attachUrlStr.match(/https?:\/\/[^\s,]+/g) || []; linkSpan.innerHTML = urls.map((u, i) => '(<a href="'+escHtml(u)+'" target="_blank" style="color:blue;">File '+(i+1)+'</a>)').join(' '); } 
       else { linkSpan.innerHTML = '(no files)'; }
       document.getElementById('e_attachment').value = '';
+      refreshSkuSuggestions('e');
       keepStoredOptions([['e_build', row[2]], ['e_failureStation', row[5]], ['e_responsibility', row[11]], ['e_status', row[12]], ['e_operator', row[14]], ['e_category', row[15]], ['e_location', row[16]]]);
       refreshAllGuideHints();
     }

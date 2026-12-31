@@ -12,10 +12,10 @@ function filterRecords_(rows, f) {
   // Only code searches accept several comma separated values.
   const terms = isCode ? q.split(',').map(function(s) { return s.trim(); }).filter(Boolean) : (q ? [q] : []);
   return rows.filter(function(r) {
-    if (f.cm && r[0] !== f.cm) return false;
+    if (f.cm && siteLabel_(r[0]) !== siteLabel_(f.cm)) return false;
     if (f.project && r[1] !== f.project) return false;
     if (f.status && r[12] !== f.status) return false;
-    if (f.repairType && r[23] !== f.repairType) return false;
+    if (f.repairType && repairTypeLabel_(r[23]) !== repairTypeLabel_(f.repairType)) return false;
     if (!inRange_(r[6], f.start, f.end)) return false;
     const text = String(r[column]).toLowerCase();
     return !terms.length || terms.some(function(t) { return text.indexOf(t) !== -1; });
@@ -23,7 +23,7 @@ function filterRecords_(rows, f) {
 }
 
 function filterPending_(rows, cm) {
-  return rows.filter(function(r) { return !isClosed_(r[12]) && (!cm || r[0] === cm); });
+  return rows.filter(function(r) { return !isClosed_(r[12]) && (!cm || siteLabel_(r[0]) === siteLabel_(cm)); });
 }
 
 /** Counts by station, responsibility, category, location and stored Repair Day; blanks count as Unknown. */
@@ -35,7 +35,7 @@ function calculateStatistics_(rows, filters) {
   };
   const add = function(group, key) { const k = key || 'Unknown'; group[k] = (group[k] || 0) + 1; };
   const hits = rows.filter(function(r) {
-    return (!f.oem || r[0] === f.oem) && (!f.projectName || r[1] === f.projectName) && inRange_(r[6], f.startDate, f.endDate);
+    return (!f.oem || siteLabel_(r[0]) === siteLabel_(f.oem)) && (!f.projectName || r[1] === f.projectName) && inRange_(r[6], f.startDate, f.endDate);
   });
   hits.forEach(function(r) {
     add(stats.failureStation, r[5]);
@@ -97,7 +97,8 @@ function dashboardSeries_(rows, history, names, today) {
   history.forEach(function(r) {
     const key = dateKey_(r[0]), i = at[key];
     if (key > lastDate) lastDate = key;
-    const s = i !== undefined && byName[r[1]] && byName[r[1]][r[2]];
+    const site = names.indexOf(r[1]) >= 0 ? r[1] : siteLabel_(r[1]);
+    const s = i !== undefined && byName[site] && byName[site][r[2]];
     if (s) { s.on[i] = Number(r[3]); s.pe[i] = Number(r[4]); s.ve[i] = Number(r[5]); }
   });
   rows.forEach(function(r) {

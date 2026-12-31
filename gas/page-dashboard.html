@@ -168,7 +168,7 @@
       c.style.gridTemplateColumns = cols === 1 ? '1fr' : '1fr 1fr';
       c.style.gridTemplateRows = 'repeat(' + (cols === 1 ? 4 : 2) + ', ' + cellH + 'px)';
       var pending = [];
-      [['machine', 'Machine', 'units'], ['board', 'Board', 'pcs']].forEach(function(T) {
+      [['machine', 'Machine', 'units'], ['board', 'PCBA', 'pcs']].forEach(function(T) {
         var s = f[T[0]], on = s.on[todayIdx] || 0, pe = s.pe[todayIdx] || 0, ve = s.ve[todayIdx] || 0, total = f[T[0] + 'Total'];
         var high = T[0] === 'machine' && total > wipDash.highWip;
         var out7 = 0; for (var q = Math.max(0, todayIdx - 6); q <= todayIdx; q++) out7 += (s.out[q] || 0);

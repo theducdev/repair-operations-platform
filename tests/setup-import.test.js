@@ -17,7 +17,7 @@ test('setup creates and seeds the eight sheets once', () => {
   assert.deepEqual(['Repair Data', 'Master Report', 'Menu', 'ErrorCode_Test', 'ErrorCode_Defect', 'Repair Guide', 'WIP_History', 'Permission'].map(count), [0, 0, 173, 327, 101, 30, 0, 1]);
   assert.equal(app.call('getUserRole', login.email, login.pin).isSuperuser, true);
   assert.equal(app.triggers.length, 1);
-  assert.deepEqual(app.call('getWipDashboardData').factories.map((f) => f.name), ['DCN', 'CBT']);
+  assert.deepEqual(app.call('getWipDashboardData').factories.map((f) => f.name), ['FVN-DCN']);
   assert.throws(() => app.runAsOwner('setupSystem'), /Already set up/);
 });
 
@@ -40,8 +40,8 @@ test('snapshot writes two rows per site and does not double on a second run', ()
   app.runAsOwner('recordDailyRepairSnapshot');
   const rows = app.sheet('WIP_History').slice(1).filter((r) => r[0]);
   assert.deepEqual(rows.map((r) => r.slice(0, 3)), [
-    ['2026/12/26', 'DCN', 'machine'], ['2026/12/26', 'DCN', 'board'], ['2026/12/26', 'CBT', 'machine'], ['2026/12/26', 'CBT', 'board'],
-    ['2026/12/27', 'DCN', 'machine'], ['2026/12/27', 'DCN', 'board'], ['2026/12/27', 'CBT', 'machine'], ['2026/12/27', 'CBT', 'board']]);
+    ['2026/12/26', 'FVN-DCN', 'machine'], ['2026/12/26', 'FVN-DCN', 'board'], ['2026/12/26', 'CBT', 'machine'], ['2026/12/26', 'CBT', 'board'],
+    ['2026/12/27', 'FVN-DCN', 'machine'], ['2026/12/27', 'FVN-DCN', 'board'], ['2026/12/27', 'CBT', 'machine'], ['2026/12/27', 'CBT', 'board']]);
 });
 
 test('import maps legacy values and keeps text as it is', () => {

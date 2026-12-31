@@ -12,15 +12,68 @@ function testLabel_(code, flowName, desc) { return '【' + code + '】' + flowNa
 function defectLabel_(code, desc) { return '【' + code + '】' + desc; }
 
 /** test: [code, letter, flowNo, flowName, desc, note, cmds, label, vi, keywords]; defect: [code, desc, vi, remark, label]. */
-function getErrorCodes() {
+function getErrorCodes() { return errorCodeRows_(false); }
+
+function errorCodeRows_(includeRetired) {
   return {
-    test: readRows_(SHEET.test, 9).filter(function(r) { return r[0]; }).map(function(r) {
+    test: readRows_(SHEET.test, TEST_HEADERS.length + 1).filter(function(r) { return r[0] && (includeRetired || r[TEST_HEADERS.length] !== 'retired'); }).map(function(r) {
       return [r[0], r[1], r[2], r[3], r[4], r[6], unpackBrackets_(r[7]), testLabel_(r[0], r[3], r[4]), r[5], unpackBrackets_(r[8])];
     }),
-    defect: readRows_(SHEET.defect, 4).filter(function(r) { return r[0]; }).map(function(r) {
+    defect: readRows_(SHEET.defect, DEFECT_HEADERS.length + 1).filter(function(r) { return r[0] && (includeRetired || r[DEFECT_HEADERS.length] !== 'retired'); }).map(function(r) {
       return [r[0], r[1], r[2], r[3], defectLabel_(r[0], r[1])];
     })
   };
+}
+
+/** The code is the stable identifier copied into old tickets and repair guides. */
+function editErrorCode(data) {
+  requireSuperuser_(data);
+  const defect = data.kind === 'defect';
+  if (!defect && !['test', 'cmd', 'kw'].includes(data.kind)) throw new Error('Unknown code type.');
+  return withLock_(function() {
+    const name = defect ? SHEET.defect : SHEET.test;
+    const width = defect ? DEFECT_HEADERS.length : TEST_HEADERS.length;
+    const rows = readRows_(name, width + 1);
+    const index = rows.findIndex(function(row) { return row[0] === data.code; });
+    if (index < 0 || rows[index][width] === 'retired') throw new Error('Code no longer exists. Reload and try again.');
+    const row = rows[index].slice();
+    if (data.action === 'remove') {
+      if (!['test', 'defect'].includes(data.kind)) throw new Error('Retire the code from Master Data.');
+      // Keep the code in column A reserved permanently, including for existing links.
+      row[width] = 'retired';
+    } else if (data.kind === 'cmd' || data.kind === 'kw') {
+      const col = data.kind === 'cmd' ? 7 : 8;
+      const tokens = unpackBrackets_(row[col]).split('\n');
+      const value = String(data.value || '').trim();
+      const token = tokens.indexOf(data.before);
+      if (token === -1) throw new Error('Entry changed. Reload and try again.');
+      if (!value || /\r|\n|\]\[/.test(value)) throw new Error('Enter a single value without bracket separators.');
+      if (tokens.some(function(v, i) { return i !== token && v === value; })) throw new Error('This code already contains that entry.');
+      // A command or keyword row is scoped to its displayed Test Failure Code.
+      tokens[token] = value;
+      row[col] = packBrackets_(tokens);
+    } else {
+      const values = data.values || {};
+      const desc = String(values.desc || '').trim();
+      if (!desc) throw new Error('Enter a description.');
+      const descCol = defect ? 1 : 4;
+      if (rows.some(function(other, i) {
+        return i !== index && other[width] !== 'retired' && (defect || other[2] === row[2]) && normKey_(other[descCol]) === normKey_(desc);
+      })) throw new Error('This description already exists.');
+      row[descCol] = desc;
+      row[defect ? 2 : 5] = String(values.vi || '').trim();
+      row[defect ? 3 : 6] = String(values.note || '').trim();
+      if (!defect) {
+        [7, 8].forEach(function(col, i) {
+          const items = String(values[i ? 'keywords' : 'cmds'] || '').split(/\r?\n/).map(function(s) { return s.trim(); }).filter(Boolean);
+          if (items.some(function(s) { return s.includes(']['); })) throw new Error('Use one entry per line without bracket separators.');
+          row[col] = packBrackets_(Array.from(new Set(items)));
+        });
+      }
+    }
+    writeRows_(sheet_(name), index + 2, [row]);
+    return getErrorCodes();
+  });
 }
 
 function refuse_(message, extra) { return Object.assign({ ok: false, message: message }, extra || {}); }
@@ -32,7 +85,7 @@ function saveDefectCode(data) {
     const rows = getErrorCodes().defect;
     const dup = rows.filter(function(r) { return normKey_(r[1]) === normKey_(desc); })[0];
     if (dup) return refuse_('⚠️ Duplicate description. Existing (Mô tả bị trùng. Đã có): ' + dup[4], { duplicate: true });
-    const max = rows.reduce(function(m, r) { const x = /^EC(\d+)$/i.exec(r[0].trim()); return x ? Math.max(m, Number(x[1])) : m; }, 0);
+    const max = errorCodeRows_(true).defect.reduce(function(m, r) { const x = /^EC(\d+)$/i.exec(r[0].trim()); return x ? Math.max(m, Number(x[1])) : m; }, 0);
     const code = 'EC' + padNo_(max + 1, 3);
     appendRows_(SHEET.defect, [[code, desc, String(data.cn || '').trim(), String(data.remark || '').trim(), now_(), role.email]]);
     return { ok: true, code: code, message: '✅ Created (Đã tạo): ' + defectLabel_(code, desc) };
@@ -62,7 +115,8 @@ function saveTestCode(data) {
     return refuse_('⚠️ CMD and keywords must not contain ][ (CMD và từ khoá không được chứa ][ ).');
   }
   return withLock_(function() {
-    const rows = getErrorCodes().test, flow = resolveFlow_(rows, data, letter);
+    const rows = getErrorCodes().test, allCodes = errorCodeRows_(true).test;
+    const flow = resolveFlow_(allCodes, data, letter);
     if (flow.error) return flow.error;
     const dups = rows.filter(function(r) { return normKey_(r[4]) === normKey_(desc); });
     const own = dups.filter(function(r) { return r[2] === flow.flowNo; })[0];
@@ -71,7 +125,7 @@ function saveTestCode(data) {
       return refuse_('Other flows have the same description (Quy trình khác có mô tả trùng):\n' +
         dups.slice(0, 5).map(function(r) { return r[7]; }).join('\n') + '\n\nCreate anyway? (Vẫn tạo?)', { needConfirm: true });
     }
-    const last = rows.reduce(function(m, r) { return r[2] === flow.flowNo ? Math.max(m, Number(r[0].split('-')[1]) || 0) : m; }, 0);
+    const last = allCodes.reduce(function(m, r) { return r[2] === flow.flowNo ? Math.max(m, Number(r[0].split('-')[1]) || 0) : m; }, 0);
     const code = flow.flowNo + '-' + padNo_(last + 1, 4);
     appendRows_(SHEET.test, [[code, letter, flow.flowNo, flow.flowName, desc, String(data.cn || '').trim(), String(data.note || '').trim(),
       packBrackets_(data.cmds), packBrackets_(data.keywords), now_(), role.email]]);

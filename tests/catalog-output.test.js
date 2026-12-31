@@ -12,11 +12,13 @@ app.setup();
 const anyFile = (html) => html.replace(/\/d\/[\w-]+/g, '/d/ID');
 const commands = (text) => text.split(NO_COMMAND[0]).join(NO_COMMAND[1]);
 
-test('menu keeps its shape; only locations are translated', () => {
+test('menu preserves existing columns and exposes the renamed site and SKU column', () => {
   const menu = app.call('getDropdownData');
   assert.equal(menu.length, 174);
   menu.forEach((row, i) => row.forEach((v, c) => {
-    if (c === 12 && HAN.test(original.menu[i][c])) assert.ok(v && !HAN.test(v));
+    if (c >= 13) assert.equal(v, '');
+    else if (i && [0, 1, 8].includes(c) && original.menu[i][c] === 'DCN') assert.equal(v, 'FVN-DCN');
+    else if (c === 12 && HAN.test(original.menu[i][c])) assert.ok(v && !HAN.test(v));
     else assert.equal(v, original.menu[i][c]);
   }));
   assert.equal(new Set(menu.flat().filter((v) => HAN.test(v))).size, 7);

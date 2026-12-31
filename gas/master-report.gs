@@ -1,6 +1,6 @@
 /** RMA / Master Report pages. Rows carry their sheet row number at index 68. */
 function masterRows_() {
-  return readRows_(SHEET.master, MASTER_FIELDS.length).map(function(r, i) { return r.concat([i + 2]); });
+  return readRows_(SHEET.master, MASTER_FIELDS.length).map(function(r, i) { r[0] = siteLabel_(r[0]); return r.concat([i + 2]); });
 }
 
 function masterCol_(field) { return MASTER_FIELDS.indexOf(field); }
@@ -23,14 +23,14 @@ function getMRPendingRecords(filters) {
   const f = filters || {};
   return [MASTER_HEADERS].concat(masterRows_().filter(function(r) {
     return !isClosed_(r[masterCol_('status')]) && r[masterCol_('tacStatus')] !== 'Finish' &&
-      (!f.loc || r[masterCol_('oem')] === f.loc) && containsText_(r[masterCol_('sn')], f.sn);
+      (!f.loc || r[masterCol_('oem')] === siteLabel_(f.loc)) && containsText_(r[masterCol_('sn')], f.sn);
   }));
 }
 
 function searchMRRecords(filters) {
   const f = filters || {};
   return masterRows_().filter(function(r) {
-    return (!f.loc || r[masterCol_('oem')] === f.loc) && (!f.tacStatus || r[masterCol_('tacStatus')] === f.tacStatus) &&
+    return (!f.loc || r[masterCol_('oem')] === siteLabel_(f.loc)) && (!f.tacStatus || r[masterCol_('tacStatus')] === f.tacStatus) &&
       inRange_(r[masterCol_('requestDate')], f.reqStart, f.reqEnd) && containsText_(r[masterCol_('sn')], f.sn) &&
       containsText_(r[masterCol_('projectName')], f.model) && containsText_(r[masterCol_('ufiRmaCaseNumber')], f.ufiCase) &&
       containsText_(r[masterCol_('partNumber')], f.partNo);
@@ -43,11 +43,15 @@ function saveMasterRecord_(data, role) {
   if (!list.length && !String(data.rmaNo || '').trim() && !String(data.ufiRmaCaseNumber || '').trim()) {
     throw new Error('Enter an S/N, RMA No. or Ufi RMA Case number. (Hãy nhập S/N, RMA No. hoặc Ufi RMA Case number.)');
   }
+  requireKnownLocation_(data);
   const links = saveAttachments_(data.files).join(',\n');
   const rows = (list.length ? list : ['']).map(function(sn) {
     return buildRow_(MASTER_FIELDS, Object.assign({}, data, { sn: sn }), role.email, links);
   });
-  withLock_(function() { appendRows_(SHEET.master, rows); });
+  withLock_(function() {
+    requireKnownLocation_(data);
+    appendRows_(SHEET.master, rows);
+  });
   return '✅ Saved, new records (Đã lưu, số phiếu mới): ' + rows.length;
 }
 

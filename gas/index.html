@@ -26,10 +26,10 @@
   </div>
 
   <div class="header">
-    <div class="logo"><span class="logo-ufi">Ufi</span><span class="logo-space">Space</span></div>
+    <div class="logo"><span class="logo-ufi">Next</span><span class="logo-space">hop</span></div>
     <div class="title-container">
       <div class="title">Repair Operations Integration Platform</div>
-      <div style="font-size: 14px; color: #9fc3e6; margin-top: 4px; letter-spacing: 1px;">(Nền tảng tích hợp nghiệp vụ sửa chữa)</div>
+      <div lang="zh-Hant" style="font-size: 14px; color: #9fc3e6; margin-top: 4px; letter-spacing: 1px;">維修作業整合平台</div>
     </div>
     <div class="header-spacer" id="userInfoDisplay" style="text-align:right; font-size:13px; font-weight:bold; color:#bfe3ff; padding-right:20px;"> Loading access... </div>
   </div>
@@ -50,6 +50,7 @@
     <button id="nav-mrsearch" onclick="switchPage('page-mrsearch', this)" style="display:none;">🔎 MR Search</button>
     <button id="nav-edit-rma" onclick="switchPage('page-edit-rma', this)" style="display:none;">✏️ Edit MR</button>
   </div>
+<button id="nav-master-data" type="button" style="display:none" onclick="switchPage('page-master-data', this); loadMasterData();">Master Data</button>
 
   
   
@@ -75,6 +76,9 @@
 
   
   
+<?!= include('page-master-data'); ?>
+<datalist id="fMasterSkuOptions"></datalist>
+<datalist id="eMasterSkuOptions"></datalist>
 <?!= include('script-tooltips'); ?>
 <?!= include('script-startup'); ?>
 </body>

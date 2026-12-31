@@ -25,7 +25,7 @@
 | 進階統計與分析 | Advanced Statistics | Thống kê nâng cao | nhãn |
 | 進階統計與分析 (Advanced Statistics) | Advanced Statistics | Thống kê nâng cao | tiêu đề |
 | 機台維修 (Machine) | Machine Repair | Sửa máy | nhãn |
-| 小板維修 (Board) | Board Repair | Sửa bo mạch | nhãn |
+| 小板維修 (Board) | PCBA Repair | Sửa bo mạch | nhãn |
 | CM廠 | CM Site | Nhà máy | nhãn |
 | 異常排除說明 | Troubleshooting | Xử lý sự cố | nhãn |
 | 維修知識分享 | Repair Knowledge | Kinh nghiệm sửa chữa | nhãn |

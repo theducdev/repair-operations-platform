@@ -1,0 +1,244 @@
+<div id="page-master-data" class="page">
+  <div class="container">
+    <h2>Master Data</h2>
+    <div class="form-grid">
+      <div class="form-group"><label for="mdKind">Catalogue</label><select id="mdKind" onchange="renderMasterData(true)"></select></div>
+      <div class="form-group" id="mdParentGroup" hidden><label id="mdParentLabel" for="mdParent">Parent</label><select id="mdParent" onchange="renderMasterData()"></select></div>
+      <div class="form-group"><label for="mdSearch">Search</label><input id="mdSearch" type="search" oninput="renderMasterData()"></div>
+    </div>
+    <button type="button" class="btn-mini" onclick="addMasterItem()">Add</button>
+    <button type="button" class="btn-mini gray" onclick="loadMasterData()">Reload</button>
+    <p id="mdStatus" role="status"></p>
+    <table>
+      <thead><tr><th>Value</th><th>Parent</th><th>Actions</th></tr></thead>
+      <tbody id="mdRows"></tbody>
+    </table>
+  </div>
+</div>
+  <dialog id="mdDialog">
+    <form id="mdForm" style="min-width:min(360px,75vw)" onsubmit="submitMasterForm(event)">
+      <h3 id="mdDialogTitle"></h3>
+      <div id="mdFields"></div>
+      <p id="mdError" role="alert"></p>
+      <button type="submit" class="btn-mini" id="mdSave">Save</button>
+      <button type="button" class="btn-mini gray" onclick="$id('mdDialog').close()">Cancel</button>
+    </form>
+  </dialog>
+<script>
+  const masterDataKinds = {
+    site: 'CM Site', model: 'Model Name', build: 'Build', sku: 'SKU NO.', station: 'Failure Station',
+    test: 'Test Failure Code', status: 'Status', operator: 'Operator', category: 'Category',
+    location: 'Location', responsibility: 'Responsibility', defect: 'Defect Code'
+  };
+  const masterParentKinds = { model: 'site', operator: 'site', location: 'category', sku: 'model' };
+  let masterData = null;
+  let masterSubmit = null;
+
+  function refreshSkuSuggestions(prefix) {
+    const model = $id(prefix + '_projectName').value;
+    const rows = globalMenuData.slice(1).filter(function(row) { return !model || !row[14] || row[14] === model; });
+    fillDatalist(prefix + 'MasterSkuOptions', Array.from(new Set(rows.map(function(row) { return row[13]; }).filter(Boolean))));
+  }
+  ['f', 'e'].forEach(function(prefix) {
+    document.addEventListener('input', function(event) {
+      if (event.target.id === prefix + '_projectName') refreshSkuSuggestions(prefix);
+    });
+  });
+
+  function masterCall(method, input, ready, failed) {
+    const auth = { userEmail: currentAuthEmail, userPin: currentAuthPin };
+    google.script.run.withSuccessHandler(function(result) {
+      if (!isUserSuperuser || auth.userEmail !== currentAuthEmail || auth.userPin !== currentAuthPin) return;
+      if (result && result.ok === false) { failed({ message: result.message }); return; }
+      ready(result);
+    }).withFailureHandler(failed)[method](Object.assign({}, input, auth));
+  }
+
+  function loadMasterData() {
+    if (!isUserSuperuser) return;
+    if (!$id('mdKind').options.length) {
+      Object.keys(masterDataKinds).forEach(function(key) {
+        $id('mdKind').add(new Option(masterDataKinds[key], key));
+      });
+    }
+    $id('mdStatus').textContent = 'Loading…';
+    masterCall('getMasterData', {}, function(result) {
+      masterData = result;
+      $id('mdStatus').textContent = '';
+      renderMasterData();
+    }, function(err) { $id('mdStatus').textContent = err.message; });
+  }
+
+  function renderMasterData(resetParent) {
+    const tbody = $id('mdRows');
+    tbody.replaceChildren();
+    if (!masterData || !isUserSuperuser) return;
+    const kind = $id('mdKind').value, q = $id('mdSearch').value.trim().toLowerCase();
+    const parentKind = masterParentKinds[kind], parentSelect = $id('mdParent');
+    $id('mdParentGroup').hidden = !parentKind;
+    const parent = parentKind && !resetParent ? parentSelect.value : '';
+    if (parentKind) {
+      $id('mdParentLabel').textContent = masterDataKinds[parentKind];
+      parentSelect.replaceChildren(new Option('All', ''));
+      masterData.lists[parentKind].forEach(function(item) { parentSelect.add(new Option(item.value, item.value)); });
+      parentSelect.value = Array.from(parentSelect.options).some(function(option) { return option.value === parent; }) ? parent : '';
+    }
+    const code = kind === 'test' || kind === 'defect';
+    const rows = code ? masterData.codes[kind].map(function(row) {
+      return { value: row[kind === 'test' ? 7 : 4], parent: '', code: row[0] };
+    }) : masterData.lists[kind];
+    rows.filter(function(item) {
+      return (!parentSelect.value || !parentKind || item.parent === parentSelect.value) &&
+        (item.parent + ' ' + item.value).toLowerCase().includes(q);
+    }).forEach(function(item) {
+      const row = tbody.insertRow();
+      row.insertCell().textContent = item.value;
+      row.insertCell().textContent = item.parent;
+      const actions = row.insertCell();
+      [['Modify', function() {
+        if (code) openErrorCodeEditor(kind, item.code, '', masterData.codes);
+        else openMasterMenuForm(kind, item);
+      }], ['Remove', function() {
+        if (!confirm('Remove from the catalogue?\n' + item.value)) return;
+        if (code) masterCall('editErrorCode', { kind: kind, code: item.code, action: 'remove' }, masterCodesSaved, masterPageError);
+        else masterCall('saveMasterMenuItem', { kind: kind, action: 'remove', before: item.value, beforeParent: item.parent }, masterMenuSaved, masterPageError);
+      }]].forEach(function(action) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn-mini gray';
+        button.textContent = action[0];
+        button.onclick = action[1];
+        actions.append(button, ' ');
+      });
+    });
+  }
+
+  function masterPageError(err) { $id('mdStatus').textContent = err.message; }
+  function masterMenuSaved(result) {
+    masterData.lists = result.lists;
+    renderMasterData();
+    refreshMenuData();
+    $id('mdStatus').textContent = 'Saved.';
+  }
+  function masterCodesSaved() {
+    if (masterData) loadMasterData();
+    reloadErrorCodes();
+  }
+
+  function showMasterForm(title, fields, submit) {
+    if (!isUserSuperuser) return;
+    $id('mdDialogTitle').textContent = title;
+    $id('mdError').textContent = '';
+    $id('mdSave').disabled = false;
+    const area = $id('mdFields');
+    area.replaceChildren();
+    fields.forEach(function(field) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'form-group';
+      const label = document.createElement('label');
+      label.htmlFor = 'mdField_' + field.key;
+      label.textContent = field.label;
+      const input = document.createElement(field.choices ? 'select' : field.multiline ? 'textarea' : 'input');
+      if (field.choices) field.choices.forEach(function(choice) { input.add(new Option(choice, choice)); });
+      input.id = label.htmlFor;
+      input.name = field.key;
+      input.required = !!field.required;
+      input.value = field.value || '';
+      wrapper.append(label, input);
+      area.append(wrapper);
+    });
+    masterSubmit = submit;
+    $id('mdDialog').showModal();
+  }
+
+  function submitMasterForm(event) {
+    event.preventDefault();
+    $id('mdSave').disabled = true;
+    $id('mdError').textContent = '';
+    masterSubmit(Object.fromEntries(new FormData(event.currentTarget)), function() {
+      $id('mdDialog').close();
+    }, function(err) {
+      $id('mdError').textContent = err.message;
+      $id('mdSave').disabled = false;
+    });
+  }
+
+  function openMasterMenuForm(kind, item) {
+    const parentKind = masterParentKinds[kind];
+    const fields = [{ key: 'value', label: 'Value', value: item && item.value, required: true }];
+    if (parentKind) fields.unshift({
+      key: 'parent', label: masterDataKinds[parentKind], value: item ? item.parent : $id('mdParent').value, required: kind !== 'sku',
+      choices: [''].concat(Array.from(new Set(masterData.lists[parentKind].map(function(row) { return row.value; }))))
+    });
+    showMasterForm(masterDataKinds[kind], fields, function(values, done, failed) {
+      masterCall('saveMasterMenuItem', Object.assign(values, {
+        kind: kind, action: item ? 'edit' : 'add', before: item && item.value, beforeParent: item && item.parent
+      }), function(result) { masterMenuSaved(result); done(); }, failed);
+    });
+  }
+
+  function errorEditorFields(kind, row) {
+    const defect = kind === 'defect';
+    const fields = [
+      { key: 'desc', label: 'Description', value: row && row[defect ? 1 : 4], required: true },
+      { key: 'vi', label: 'Vietnamese', value: row && row[defect ? 2 : 8] },
+      { key: 'note', label: defect ? 'Remark' : 'Note', value: row && row[defect ? 3 : 5] }
+    ];
+    if (!defect) fields.push(
+      { key: 'cmds', label: 'Trigger CMD', multiline: true, value: row && row[6] },
+      { key: 'keywords', label: 'Fail Keyword', multiline: true, value: row && row[9] }
+    );
+    return fields;
+  }
+
+  function openErrorCodeEditor(kind, code, before, snapshot) {
+    const codes = snapshot || rawErrorData;
+    const row = codes[kind === 'defect' ? 'defect' : 'test'].find(function(item) { return item[0] === code; });
+    if (!row) return;
+    const token = kind === 'cmd' || kind === 'kw';
+    const fields = token ? [{ key: 'value', label: kind === 'cmd' ? 'Trigger CMD' : 'Fail Keyword', value: before, required: true }] :
+      errorEditorFields(kind, row);
+    showMasterForm('Modify ' + code, fields, function(values, done, failed) {
+      masterCall('editErrorCode', { kind: kind, code: code, before: before, value: values.value, values: values }, function() {
+        masterCodesSaved();
+        done();
+      }, failed);
+    });
+  }
+
+  function errorModifyCell(kind, code, value) {
+    if (!isUserSuperuser) return '';
+    return '<td><button type="button" class="btn-mini gray" data-code="' + escHtml(code) +
+      '" data-kind="' + escHtml(kind) + '" data-value="' + escHtml(value) +
+      '" onclick="openErrorCodeEditor(this.dataset.kind,this.dataset.code,this.dataset.value)">Modify</button></td>';
+  }
+
+  function addMasterItem() {
+    if (!isUserSuperuser || !masterData) return;
+    const kind = $id('mdKind').value;
+    if (kind !== 'test' && kind !== 'defect') { openMasterMenuForm(kind); return; }
+    const fields = errorEditorFields(kind);
+    if (kind === 'test') {
+      fields.unshift(
+        { key: 'flowNo', label: 'Existing flow (e.g. B01)' },
+        { key: 'flowName', label: 'New flow name' },
+        { key: 'letter', label: 'Category', choices: ['', ...'NPRCUDBF'] }
+      );
+    }
+    showMasterForm(masterDataKinds[kind], fields, function(values, done, failed) {
+      values.cn = values.vi;
+      values.remark = values.note;
+      if (kind === 'test') {
+        values.flowNo = values.flowNo.trim().toUpperCase();
+        values.flowMode = values.flowNo ? 'existing' : 'new';
+        values.letter = values.flowNo[0] || values.letter;
+        values.cmds = values.cmds.split('\n');
+        values.keywords = values.keywords.split('\n');
+      }
+      masterCall(kind === 'test' ? 'saveTestCode' : 'saveDefectCode', values, function() {
+        masterCodesSaved();
+        done();
+      }, failed);
+    });
+  }
+</script>

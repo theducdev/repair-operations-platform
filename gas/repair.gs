@@ -1,13 +1,15 @@
 /** Repair tickets: create, update, search, open list, statistics. */
 function getDropdownData() {
-  const sheet = sheet_(SHEET.menu);
-  return sheet.getRange(1, 1, Math.max(1, sheet.getLastRow()), 13).getDisplayValues();
+  return masterMenuRows_().map(function(row, index) {
+    if (index) [0, 1, 8].forEach(function(col) { row[col] = siteLabel_(row[col]); });
+    return row;
+  });
 }
 
 /** Ticket rows with [row number, sheet name] appended at indexes 24 and 25. */
 function repairRows_() {
   return readRows_(SHEET.repair, REPAIR_FIELDS.length)
-    .map(function(r, i) { return r.concat([i + 2, SHEET.repair]); })
+    .map(function(r, i) { r[0] = siteLabel_(r[0]); r[23] = repairTypeLabel_(r[23]); return r.concat([i + 2, SHEET.repair]); })
     .filter(function(r) { return r[4] !== '' || r[0] !== ''; });
 }
 
@@ -17,6 +19,7 @@ function buildRow_(fields, data, editor, attachment) {
     if (field === 'lastEdit') return now_();
     if (field === 'editor') return editor;
     if (field === 'attachment') return attachment;
+    if (field === 'oem') return siteLabel_(String(data[field] || ''));
     if (/Date$/.test(field)) return toSheetDate_(data[field]);
     return data[field] === undefined || data[field] === null ? '' : String(data[field]);
   });
@@ -33,6 +36,7 @@ function prepareRepair_(input) {
   }
   const missing = required.filter(function(f) { return !String(data[f] || '').trim(); });
   if (missing.length) throw new Error('Required fields are missing (Thiếu trường bắt buộc): ' + missing.join(', '));
+  data.oem = siteLabel_(data.oem);
   if (!dateKey_(data.failureDate)) throw new Error('Failure date is not valid. (Ngày lỗi không hợp lệ.)');
   if (board) ['projectName', 'build', 'location', 'responsibility'].forEach(function(f) { data[f] = ''; });
   data.repairType = board ? TYPE_BOARD : TYPE_MACHINE;
@@ -58,11 +62,15 @@ function saveRepairData(input, type) {
   const data = prepareRepair_(input), list = splitSn_(data.sn);
   requireKnownCodes_(data);
   if (!list.length) throw new Error('SN is required. (Vui lòng nhập SN.)');
+  requireKnownLocation_(data);
   const urls = saveAttachments_(data.files).join(',\n');
   const rows = list.map(function(sn) {
     return buildRow_(REPAIR_FIELDS, Object.assign({}, data, { sn: sn }), role.email, urls);
   });
-  withLock_(function() { appendRows_(SHEET.repair, rows); });
+  withLock_(function() {
+    requireKnownLocation_(data);
+    appendRows_(SHEET.repair, rows);
+  });
   return '✅ Saved ' + rows.length + ' record(s). (Đã lưu ' + rows.length + ' phiếu.)';
 }
 
@@ -79,6 +87,7 @@ function updateRow_(sheetName, fields, data, rowIdx, role, keepFields) {
   return withLock_(function() {
     const stored = sheet.getRange(row, 1, 1, fields.length).getDisplayValues()[0], merged = Object.assign({}, data);
     (keepFields || []).forEach(function(f) { if (!String(merged[f] || '').trim()) merged[f] = stored[fields.indexOf(f)]; });
+    requireKnownLocation_(merged, stored);
     const links = [stored[fields.indexOf('attachment')].trim()].concat(uploaded).filter(Boolean).join(',\n');
     writeRows_(sheet, row, [buildRow_(fields, merged, role.email, links)]);
     return '✅ Updated. (Đã cập nhật.)';

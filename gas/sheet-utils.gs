@@ -104,7 +104,7 @@ function splitSn_(value) {
 }
 
 function isClosed_(status) { return String(status || '').toLowerCase().indexOf('close') !== -1; }
-function kindOf_(repairType) { return String(repairType).indexOf('Board') !== -1 ? 'board' : 'machine'; }
+function kindOf_(repairType) { return /\b(?:Board|PCBA)\b/i.test(String(repairType)) ? 'board' : 'machine'; }
 
 function folder_(name) {
   const key = 'FOLDER_' + name;

@@ -31,16 +31,25 @@
       calcDay('f'); calcDay('r'); updateSearchInputDatalist(); updatePendingInputDatalist();
       toggleRepairType('f'); toggleRepairType('e');
 
+      refreshMenuData();
+      loadStartupLists();
+    };
+    function refreshMenuData() {
       google.script.run.withSuccessHandler(function(data) {
-        if (data.length <= 1) return;
+        if (!data.length) return;
         globalMenuData = data; 
+        ['f', 'e'].forEach(refreshSkuSuggestions);
         var oems = getUniqueValues(colMap.oem);
+        var formChoices = ['f', 'e', 'r', 'er'].flatMap(function(prefix) { return ['build', 'failureStation', 'status', 'category', 'responsibility', 'operator', 'location'].map(function(field) { var id = prefix + '_' + field, el = $id(id); return [id, el ? el.value : '']; }); });
         var statsList = getUniqueValues(colMap.status);
         ['f', 'e', 'r', 'er'].forEach(prefix => { 
           fillDatalist('dl_' + prefix + '_oem', oems); 
           fillSelect(prefix+'_build', getUniqueValues(colMap.build)); fillSelect(prefix+'_failureStation', getUniqueValues(colMap.failStation)); 
           fillSelect(prefix+'_status', statsList); fillSelect(prefix+'_category', getUniqueValues(colMap.category)); fillSelect(prefix+'_responsibility', getUniqueValues(colMap.resp)); 
         });
+        keepStoredOptions(formChoices);
+        ['f', 'e', 'r', 'er'].forEach(function(prefix) { triggerOemCascade(prefix, true); triggerCategoryCascade(prefix, true); });
+        keepStoredOptions(formChoices);
         
         
 
@@ -53,6 +62,8 @@
         updateSearchProjects(); updatePendingProjects(); updatePendingOperators();
         var aOem = document.getElementById('adv_oem'); if(aOem) { aOem.innerHTML = '<option value="">-- All --</option>'; oems.forEach(v => { var o = document.createElement('option'); o.value = o.text = v; aOem.appendChild(o); }); loadAdvProjects(); }
       }).getDropdownData();
+    }
+    function loadStartupLists() {
 
       google.script.run.withSuccessHandler(function(mrData) {
         var mrLoc = document.getElementById('mrPendingLocationFilter'); if(mrLoc) { mrLoc.innerHTML = '<option value="">-- All --</option>'; mrData.locs.forEach(v => { var o = document.createElement('option'); o.value = o.text = v; mrLoc.appendChild(o); }); }

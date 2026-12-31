@@ -18,7 +18,7 @@ const form = (over) => Object.assign({
   testFailureCode: testCode, failureLog: 'log', action: 'act', rootCause: '', responsibility: '', status: 'on going', finishedDate: '',
   operator: '', category: '', location: '', remark: '', defectCode: '', repairDay: '', repairType: 'Machine Repair', userEmail: 'ed@x.com', userPin: 'pw1'
 }, over);
-const closed = (over) => form(Object.assign({ status: 'Close', finishedDate: '2026-12-23', operator: 'A', category: 'CA1', location: 'LO1', responsibility: 'NTF', rootCause: 'r', defectCode }, over));
+const closed = (over) => form(Object.assign({ status: 'Close', finishedDate: '2026-12-23', operator: 'A', category: 'CA1_Main_Board', location: 'LO1-1_Mac', responsibility: 'NTF', rootCause: 'r', defectCode }, over));
 const rows = () => app.sheet('Repair Data').slice(1);
 const save = (over) => app.call('saveRepairData', form(over), 'new');
 const update = (data, row) => app.call('updateRepairData', data, row, 'Repair Data');
@@ -67,7 +67,7 @@ test('several serial numbers become several tickets; duplicates are allowed', ()
 test('board tickets drop model, build, location and responsibility', () => {
   app.call('saveRepairData', closed({ repairType: 'Board Repair' }), 'new');
   save({ repairType: 'Board Repair', projectName: '', build: '' });
-  for (const r of rows()) assert.deepEqual([r[COL.model], r[2], r[COL.location], r[COL.resp], r[COL.type]], ['', '', '', '', 'Board Repair']);
+  for (const r of rows()) assert.deepEqual([r[COL.model], r[2], r[COL.location], r[COL.resp], r[COL.type]], ['', '', '', '', 'PCBA Repair']);
 });
 
 test('codes must be in the list for new tickets only', () => {

@@ -2,7 +2,7 @@
 
 /** Sites shown on the Dashboard: mail groups with "Daily report & charts" ticked. */
 function dashboardSites_() {
-  return getMailGroups_().filter(function(g) { return g.daily; }).map(function(g) { return g.name; });
+  return getMailGroups_().filter(function(g) { return g.daily && g.name !== 'CBT'; }).map(function(g) { return g.name; });
 }
 
 function buildDashboard_(names) {
@@ -16,13 +16,17 @@ function recordDailyRepairSnapshot(event) {
   requireOwnerOrTrigger_(event);
   try {
     withLock_(function() {
-      const today = todayKey_(), sheet = sheet_(SHEET.wip), names = dashboardSites_(), stamp = now_();
+      const today = todayKey_(), sheet = sheet_(SHEET.wip), stamp = now_();
+      const groups = JSON.parse(prop_('MAIL_GROUPS') || '[]').filter(function(group) { return group.daily; });
+      const names = Array.from(new Set(groups.map(function(group) { return siteLabel_(group.name); })));
       const old = readRows_(SHEET.wip, WIP_HEADERS.length), live = countWip_(repairRows_(), names);
       const rows = old.filter(function(r) { return dateKey_(r[0]) !== today; });
       names.forEach(function(n) {
+        // Old deployments still use the stored mail group names to look up snapshots.
+        const storedName = groups.find(function(group) { return siteLabel_(group.name) === n; }).name;
         ['machine', 'board'].forEach(function(kind) {
           const c = live[n][kind];
-          rows.push([toSheetDate_(today), n, kind, c.on, c.pe, c.ve, stamp]);
+          rows.push([toSheetDate_(today), storedName, kind, c.on, c.pe, c.ve, stamp]);
         });
       });
       writeRows_(sheet, 2, rows);

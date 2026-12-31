@@ -2,7 +2,10 @@
 const MAIL_PROPERTY_LIMIT_ = 9 * 1024; // Apps Script limit for one script property
 const MAX_RECIPIENTS_ = 50; // Google limit for one message, To and CC together
 
-function getMailGroups_() { return JSON.parse(prop_('MAIL_GROUPS') || '[]'); }
+function getMailGroups_() {
+  const groups = JSON.parse(prop_('MAIL_GROUPS') || '[]');
+  return groups.map(function(group) { return Object.assign({}, group, { name: siteLabel_(group.name) }); });
+}
 
 function mailStatus_() {
   const active = ScriptApp.getProjectTriggers().map(function(t) { return t.getHandlerFunction(); });
@@ -29,7 +32,7 @@ function cleanMailGroups_(input) {
   if (!Array.isArray(input)) return { error: 'Invalid mailing lists. (Danh sách mail không hợp lệ.)' };
   const seen = {}, groups = [], emailOk = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/;
   for (let i = 0; i < input.length; i++) {
-    const g = input[i] || {}, name = String(g.name || '').replace(/\s+/g, ' ').trim(), key = name.toLowerCase();
+    const g = input[i] || {}, name = siteLabel_(String(g.name || '').replace(/\s+/g, ' ').trim()), key = name.toLowerCase();
     if (!name) return { error: '⚠️ The CM site name is empty. (Tên nhà máy không được trống.)' };
     if (seen[key]) return { error: '⚠️ Duplicate CM site name (Tên nhà máy bị trùng): ' + name };
     if (!Array.isArray(g.to) || !Array.isArray(g.cc)) return { error: '⚠️ Invalid recipient list (Danh sách người nhận không hợp lệ): ' + name };

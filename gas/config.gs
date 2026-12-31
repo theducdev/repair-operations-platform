@@ -53,7 +53,16 @@ const WIP_HEADERS = ['Date', 'CM Site', 'Type', 'On going', 'Pending', 'Verifyin
 const PERMISSION_HEADERS = ['Email', 'Role (Superuser / Editor)', 'Passcode'];
 
 const TYPE_MACHINE = 'Machine Repair';
-const TYPE_BOARD = 'Board Repair';
+const TYPE_BOARD = 'PCBA Repair';
+const SITE_FVN_DCN = 'FVN-DCN';
+
+function siteLabel_(site) {
+  return /^(?:FVN[-_])?DCN$/i.test(String(site).trim()) ? SITE_FVN_DCN : site;
+}
+
+function repairTypeLabel_(type) {
+  return type === 'Board Repair' ? TYPE_BOARD : type;
+}
 const GUIDE_CATEGORIES = ['Troubleshooting', 'Repair Knowledge', 'Test Commands'];
 const GUIDE_FAULT = GUIDE_CATEGORIES[0];
 const WARN_LINES = [10, 20, 30];

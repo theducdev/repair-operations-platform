@@ -22,7 +22,7 @@ test('two S/N make two rows, every form field lands in the column the page reads
   const [a, b] = all(app);
   assert.equal(a.length, 69);
   assert.deepEqual([a[4], b[4], a[68], b[68]], ['A1', '0002', 2, 3]);
-  const expected = { 0: 'DCN', 1: 'NCF2', 7: 'free text', 21: AUTH.userEmail, 23: 'PN-1', 24: 'K1', 29: 'In process', 32: '2026/12/3', 33: 'R9', 34: 'U7', 37: 'line1\nline2', 38: '<C806 note>', 50: '=SUM(1)', 51: 'cause', 61: 'T1', 67: 'CID' };
+  const expected = { 0: 'FVN-DCN', 1: 'NCF2', 7: 'free text', 21: AUTH.userEmail, 23: 'PN-1', 24: 'K1', 29: 'In process', 32: '2026/12/3', 33: 'R9', 34: 'U7', 37: 'line1\nline2', 38: '<C806 note>', 50: '=SUM(1)', 51: 'cause', 61: 'T1', 67: 'CID' };
   Object.keys(expected).forEach((i) => assert.equal(a[i], expected[i], 'column ' + i));
 });
 
@@ -51,7 +51,7 @@ test('open list drops finished and closed records and filters by location and S/
   assert.deepEqual(sns({}), ['OPEN1', 'OPEN2']);
   assert.deepEqual(sns({ loc: 'CBT', sn: '' }), ['OPEN2']);
   assert.deepEqual(sns({ loc: '', sn: 'open1' }), ['OPEN1']);
-  assert.deepEqual(app.call('getMRDropdownData').locs, ['CBT', 'DCN']);
+  assert.deepEqual(app.call('getMRDropdownData').locs, ['CBT', 'FVN-DCN']);
 });
 
 test('search combines every filter and includes both end dates', () => {

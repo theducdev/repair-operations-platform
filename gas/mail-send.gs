@@ -29,7 +29,7 @@ function sendDailyReport_(factory, to, cc, isTest) {
       '<p><img src="cid:machine"></p><p><img src="cid:board"></p>',
     inlineImages: {
       machine: wipChart_(factory + ' Machine Repair WIP (WIP sửa máy)', dash.days, f.machine),
-      board: wipChart_(factory + ' Board Repair WIP (WIP sửa bo mạch)', dash.days, f.board)
+      board: wipChart_(factory + ' PCBA Repair WIP (WIP sửa bo mạch)', dash.days, f.board)
     }
   });
 }
@@ -52,10 +52,11 @@ function sendDailyReportEmails(event) {
 
 function sendDailyReportTest(data) {
   const role = requireSuperuser_(data);
-  if (!getMailGroups_().some(function(g) { return g.name === data.factory && g.daily; })) {
+  const factory = siteLabel_(data.factory);
+  if (!getMailGroups_().some(function(g) { return g.name === factory && g.daily; })) {
     return { ok: false, message: 'CM site not found or its daily report is off. (Không tìm thấy nhà máy hoặc chưa bật báo cáo ngày.)' };
   }
-  sendDailyReport_(data.factory, role.email, '', true);
+  sendDailyReport_(factory, role.email, '', true);
   return { ok: true, message: '✅ Test report sent to (Đã gửi báo cáo thử tới): ' + role.email };
 }
 
